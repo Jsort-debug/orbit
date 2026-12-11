@@ -1,3 +1,5 @@
+Replace everything in index.html with this. It adds an Orbit browser-tab icon, a home navigation bar, a rotating planet in the background, and an intro animation on load. The search only filters the sample shortcut cards, and the URL box stays demo-only.
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,6 +7,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080912">
   <title>Orbit | Web Portal Demo</title>
+
+  <!-- Orbit icon shown in the browser tab -->
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111426'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%2362e5e9' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='10' fill='none' stroke='%23a48bff' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='51' cy='21' r='4' fill='%23ff77c8'/%3E%3C/svg%3E"
+  >
 
   <style>
     :root {
@@ -37,6 +45,10 @@
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       min-height: 100vh;
       margin: 0;
@@ -47,8 +59,7 @@
       transition: background 0.35s ease, color 0.35s ease;
     }
 
-    button,
-    input {
+    button, input {
       font: inherit;
     }
 
@@ -63,12 +74,63 @@
         radial-gradient(ellipse at 100% 80%, rgba(29, 165, 190, 0.12), transparent 40%);
     }
 
-    #warpCanvas {
+    .stars {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
       opacity: 0.48;
+      background-image: radial-gradient(rgba(220, 225, 255, 0.6) 1px, transparent 1px);
+      background-size: 34px 34px;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
+    }
+
+    /* Decorative rotating planet */
+    .planet-wrap {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      top: 21%;
+      right: max(4%, calc((100vw - 1200px) / 2));
+      opacity: 0.32;
+      animation: planet-float 9s ease-in-out infinite alternate;
+    }
+
+    .planet {
+      position: absolute;
+      inset: 35px;
+      overflow: hidden;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 25%, #f5b5ff 0 4%, transparent 5%),
+        radial-gradient(ellipse at 65% 35%, #4fd5de 0 13%, transparent 14%),
+        radial-gradient(ellipse at 35% 65%, #805ce5 0 20%, transparent 21%),
+        linear-gradient(135deg, #33205e, #9657d8 48%, #29b5c7);
+      box-shadow: inset -22px -12px 35px rgba(4, 6, 20, 0.72), 0 0 55px rgba(130, 102, 255, 0.28);
+      animation: planet-spin 18s linear infinite;
+    }
+
+    .planet::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        12deg,
+        transparent 0 25px,
+        rgba(255, 255, 255, 0.13) 27px 31px,
+        transparent 34px 54px
+      );
+      mix-blend-mode: screen;
+    }
+
+    .planet-ring {
+      position: absolute;
+      width: 330px;
+      height: 105px;
+      left: -25px;
+      top: 86px;
+      border: 2px solid rgba(185, 163, 255, 0.75);
+      border-radius: 50%;
+      transform: rotate(-20deg);
+      box-shadow: 0 0 16px rgba(164, 139, 255, 0.18);
     }
 
     .orb {
@@ -96,7 +158,7 @@
 
     .topbar {
       width: min(1120px, calc(100% - 40px));
-      height: 82px;
+      height: 76px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -137,6 +199,36 @@
       box-shadow: 0 0 10px var(--pink);
     }
 
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .home-nav {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+    }
+
+    .home-nav a {
+      padding: 8px 11px;
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 9px;
+      font-size: 13px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .home-nav a:hover,
+    .home-nav a.active {
+      color: var(--text);
+      background: rgba(164, 139, 255, 0.14);
+    }
+
     .small-button {
       padding: 9px 13px;
       color: var(--text);
@@ -160,7 +252,29 @@
 
     .intro {
       text-align: center;
-      animation: rise 0.75s both;
+      animation: intro-in 1s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      color: var(--cyan);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pink);
+      box-shadow: 0 0 10px var(--pink);
     }
 
     h1 {
@@ -200,9 +314,7 @@
 
     .search-panel:focus-within {
       border-color: rgba(98, 229, 233, 0.65);
-      box-shadow:
-        0 0 0 4px rgba(98, 229, 233, 0.08),
-        0 18px 70px rgba(0, 0, 0, 0.22);
+      box-shadow: 0 0 0 4px rgba(98, 229, 233, 0.08), 0 18px 70px rgba(0, 0, 0, 0.22);
     }
 
     .search-icon {
@@ -255,7 +367,7 @@
       align-items: end;
       justify-content: space-between;
       margin: 55px 0 16px;
-      animation: rise 0.8s 0.12s both;
+      animation: rise 0.8s 0.2s both;
     }
 
     .section-heading h2 {
@@ -337,27 +449,57 @@
       line-height: 1.6;
     }
 
+    @keyframes intro-in {
+      from { opacity: 0; transform: translateY(28px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
     @keyframes rise {
-      from {
-        opacity: 0;
-        transform: translateY(18px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     @keyframes float {
-      from {
-        transform: translate3d(0, -15px, 0) scale(0.9);
-      }
-      to {
-        transform: translate3d(45px, 35px, 0) scale(1.12);
-      }
+      from { transform: translate3d(0, -15px, 0) scale(0.9); }
+      to { transform: translate3d(45px, 35px, 0) scale(1.12); }
     }
 
-    @media (max-width: 650px) {
+    @keyframes planet-spin {
+      from { filter: hue-rotate(0deg); }
+      to { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes planet-float {
+      from { transform: translateY(-8px) rotate(-5deg); }
+      to { transform: translateY(12px) rotate(5deg); }
+    }
+
+    @media (max-width: 700px) {
+      .topbar {
+        width: calc(100% - 28px);
+      }
+
+      .brand {
+        font-size: 15px;
+        gap: 8px;
+      }
+
+      .home-nav a {
+        padding: 8px;
+        font-size: 12px;
+      }
+
+      .small-button {
+        padding: 8px 10px;
+      }
+
+      .planet-wrap {
+        top: 19%;
+        right: -125px;
+        transform: scale(0.75);
+        opacity: 0.2;
+      }
+
       main {
         padding-top: 55px;
       }
@@ -384,6 +526,25 @@
       }
     }
 
+    @media (max-width: 430px) {
+      .topbar {
+        height: 68px;
+      }
+
+      .home-nav a {
+        padding: 7px 6px;
+        font-size: 11px;
+      }
+
+      .home-nav {
+        gap: 2px;
+      }
+
+      .top-actions {
+        gap: 6px;
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *,
       *::before,
@@ -399,29 +560,36 @@
 
 <body>
   <div class="space" aria-hidden="true">
-    <canvas id="warpCanvas"></canvas>
+    <div class="stars"></div>
+    <div class="planet-wrap">
+      <div class="planet-ring"></div>
+      <div class="planet"></div>
+    </div>
     <div class="orb one"></div>
     <div class="orb two"></div>
   </div>
 
-  <header class="topbar">
+  <header class="topbar" id="home">
     <div class="brand">
       <span class="brand-mark" aria-hidden="true">✦</span>
       ORBIT
     </div>
 
-    <button
-      class="small-button"
-      id="themeButton"
-      type="button"
-      aria-label="Switch color theme"
-    >
-      ◐ Theme
-    </button>
+    <div class="top-actions">
+      <nav class="home-nav" aria-label="Main navigation">
+        <a class="active" href="#home">Home</a>
+        <a href="#shortcuts">Shortcuts</a>
+      </nav>
+
+      <button class="small-button" id="themeButton" type="button" aria-label="Switch color theme">
+        ◐ Theme
+      </button>
+    </div>
   </header>
 
   <main>
     <section class="intro">
+      <div class="eyebrow"><span></span> Your web launchpad</div>
       <h1>Find your <span>orbit.</span></h1>
       <p class="subhead">
         A focused launchpad for your favorite places on the web.
@@ -443,83 +611,45 @@
       </p>
     </section>
 
-    <section aria-labelledby="shortcutsTitle">
+    <section id="shortcuts" aria-labelledby="shortcutsTitle">
       <div class="section-heading">
-        <h2 id="shortcutsTitle">YOUR SHORTCUTS</h2>
-        <span id="tileCount">4 destinations</span>
+        <h2 id="shortcutsTitle">Quick shortcuts</h2>
+        <span>Pick a place to start</span>
       </div>
 
       <div class="tiles" id="tiles">
-        <a
-          class="tile"
-          href="https://www.wikipedia.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-name="Wikipedia learning"
-        >
-          <span class="tile-icon" aria-hidden="true">✳</span>
-          <span>
-            <strong>Wikipedia</strong>
-            <small>Explore and learn</small>
-          </span>
-        </a>
-
-        <a
-          class="tile"
-          href="https://www.nasa.gov/"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-name="NASA space science"
-        >
+        <a class="tile" href="#shortcuts" data-name="learning study school">
           <span class="tile-icon" aria-hidden="true">✧</span>
-          <span>
-            <strong>NASA</strong>
-            <small>Space and science</small>
-          </span>
+          <span><strong>Learning</strong><small>Study and school tools</small></span>
         </a>
 
-        <a
-          class="tile"
-          href="https://www.khanacademy.org/"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-name="Khan Academy learning"
-        >
+        <a class="tile" href="#shortcuts" data-name="creative design art">
           <span class="tile-icon" aria-hidden="true">◈</span>
-          <span>
-            <strong>Khan Academy</strong>
-            <small>Practice new skills</small>
-          </span>
+          <span><strong>Creative</strong><small>Ideas and inspiration</small></span>
         </a>
 
-        <a
-          class="tile"
-          href="https://www.loc.gov/"
-          target="_blank"
-          rel="noopener noreferrer"
-          data-name="Library of Congress history"
-        >
-          <span class="tile-icon" aria-hidden="true">⌂</span>
-          <span>
-            <strong>Library of Congress</strong>
-            <small>Discover collections</small>
-          </span>
+        <a class="tile" href="#shortcuts" data-name="reading books articles">
+          <span class="tile-icon" aria-hidden="true">▤</span>
+          <span><strong>Reading</strong><small>Books and articles</small></span>
+        </a>
+
+        <a class="tile" href="#shortcuts" data-name="favorites saved">
+          <span class="tile-icon" aria-hidden="true">☆</span>
+          <span><strong>Favorites</strong><small>Your saved places</small></span>
         </a>
       </div>
     </section>
 
     <footer>
-      Orbit is a front-end design demo. It does not proxy, fetch, or unblock websites.
+      Orbit is a visual demo. The shortcut cards are examples and the URL box does not open or unblock sites.
     </footer>
   </main>
 
   <script>
-    // Filter the shortcut cards as the user types.
     const input = document.getElementById("siteInput");
     const form = document.getElementById("demoForm");
     const message = document.getElementById("message");
     const tiles = [...document.querySelectorAll(".tile")];
-    const tileCount = document.getElementById("tileCount");
     const themeButton = document.getElementById("themeButton");
 
     input.addEventListener("input", () => {
@@ -527,133 +657,27 @@
       let visibleCount = 0;
 
       tiles.forEach((tile) => {
-        const matches = tile.dataset.name.toLowerCase().includes(query);
+        const searchableText = `\({tile.textContent} \){tile.dataset.name}`.toLowerCase();
+        const matches = searchableText.includes(query);
         tile.hidden = !matches;
-
-        if (matches) {
-          visibleCount++;
-        }
+        if (matches) visibleCount++;
       });
 
-      tileCount.textContent =
-        `\({visibleCount} \){visibleCount === 1 ? "destination" : "destinations"}`;
-
       message.textContent = query
-        ? (visibleCount
-            ? "Showing matching shortcuts."
-            : "No matching shortcuts. Try another word.")
+        ? `\({visibleCount} shortcut\){visibleCount === 1 ? "" : "s"} found.`
         : "Search filters the shortcut cards below. The URL box is demo-only.";
     });
 
-    // Keep the URL form as a non-functional demo.
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      message.textContent =
-        "Demo only: this page does not open or fetch entered URLs.";
+      message.textContent = "This is a demo search box. It does not open or unblock websites.";
     });
 
-    // Switch between dark and light themes.
     themeButton.addEventListener("click", () => {
       document.body.classList.toggle("light");
-
       const isLight = document.body.classList.contains("light");
-      themeButton.textContent = isLight ? "☾ Theme" : "◐ Theme";
-      document.querySelector('meta[name="theme-color"]').content =
-        isLight ? "#f3f2fb" : "#080912";
+      document.querySelector('meta[name="theme-color"]').content = isLight ? "#f3f2fb" : "#080912";
     });
-
-    // Draw the dotted background and bend dots around the pointer.
-    const canvas = document.getElementById("warpCanvas");
-    const ctx = canvas.getContext("2d");
-
-    let width = 0;
-    let height = 0;
-    let dots = [];
-    let animationFrame;
-
-    const pointer = {
-      x: -1000,
-      y: -1000,
-      active: false
-    };
-
-    const spacing = 32;
-    const warpRadius = 150;
-    const warpStrength = 28;
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    function resizeCanvas() {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = Math.floor(width * pixelRatio);
-      canvas.height = Math.floor(height * pixelRatio);
-      ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-      dots = [];
-
-      for (let y = spacing; y < height; y += spacing) {
-        for (let x = spacing; x < width; x += spacing) {
-          dots.push({ x, y });
-        }
-      }
-    }
-
-    function drawDots() {
-      ctx.clearRect(0, 0, width, height);
-
-      for (const dot of dots) {
-        const dx = dot.x - pointer.x;
-        const dy = dot.y - pointer.y;
-        const distance = Math.hypot(dx, dy);
-
-        let drawX = dot.x;
-        let drawY = dot.y;
-        let alpha = 0.38;
-
-        if (pointer.active && distance < warpRadius && distance > 0) {
-          const influence = 1 - distance / warpRadius;
-          const force = influence * influence * warpStrength;
-
-          drawX += (dx / distance) * force;
-          drawY += (dy / distance) * force;
-          alpha = 0.38 + influence * 0.5;
-        }
-
-        ctx.fillStyle = `rgba(190, 202, 255, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(drawX, drawY, 1.15, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      if (!reduceMotion) {
-        animationFrame = requestAnimationFrame(drawDots);
-      }
-    }
-
-    window.addEventListener("pointermove", (event) => {
-      pointer.x = event.clientX;
-      pointer.y = event.clientY;
-      pointer.active = true;
-    });
-
-    window.addEventListener("pointerleave", () => {
-      pointer.active = false;
-      pointer.x = -1000;
-      pointer.y = -1000;
-    });
-
-    window.addEventListener("resize", () => {
-      cancelAnimationFrame(animationFrame);
-      resizeCanvas();
-      drawDots();
-    });
-
-    resizeCanvas();
-    drawDots();
   </script>
 </body>
 </html>
