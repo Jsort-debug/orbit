@@ -1,44 +1,35 @@
-Replace everything in index.html with this. It adds an Orbit browser-tab icon, a home navigation bar, a rotating planet in the background, and an intro animation on load. The search only filters the sample shortcut cards, and the URL box stays demo-only.
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#080912">
-  <title>Orbit | Web Portal Demo</title>
+  <meta name="theme-color" content="#170708">
+  <title>Orbit | Home</title>
 
-  <!-- Orbit icon shown in the browser tab -->
   <link
     rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23111426'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%2362e5e9' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='10' fill='none' stroke='%23a48bff' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='51' cy='21' r='4' fill='%23ff77c8'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23170708'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%23ff596a' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='10' fill='none' stroke='%23ffd38a' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='51' cy='21' r='4' fill='%23ff596a'/%3E%3C/svg%3E"
   >
 
   <style>
     :root {
       color-scheme: dark;
-      --bg: #080912;
-      --panel: rgba(17, 20, 38, 0.78);
-      --panel-solid: #111426;
-      --text: #f5f4ff;
-      --muted: #9da2bd;
-      --line: rgba(201, 202, 255, 0.14);
-      --purple: #a48bff;
-      --cyan: #62e5e9;
-      --pink: #ff77c8;
+      --background: #160708;
+      --text: #fff3ef;
+      --muted: #d3a8a2;
+      --red: #ff334b;
+      --panel: rgba(25, 5, 7, 0.78);
+      --line: rgba(255, 190, 170, 0.22);
     }
 
     body.light {
       color-scheme: light;
-      --bg: #f3f2fb;
-      --panel: rgba(255, 255, 255, 0.82);
-      --panel-solid: #fff;
-      --text: #17172a;
-      --muted: #626782;
-      --line: rgba(50, 45, 100, 0.15);
-      --purple: #7256e8;
-      --cyan: #078c9b;
-      --pink: #d93891;
+      --background: #f5ded5;
+      --text: #311316;
+      --muted: #795b5a;
+      --red: #d82742;
+      --panel: rgba(255, 245, 239, 0.82);
+      --line: rgba(95, 39, 43, 0.2);
     }
 
     * {
@@ -53,399 +44,372 @@ Replace everything in index.html with this. It adds an Orbit browser-tab icon, a
       min-height: 100vh;
       margin: 0;
       overflow-x: hidden;
-      background: var(--bg);
       color: var(--text);
+      background: var(--background);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-      transition: background 0.35s ease, color 0.35s ease;
+      transition: background 0.35s, color 0.35s;
     }
 
     button, input {
       font: inherit;
     }
 
-    .space {
+    .wall {
       position: fixed;
       inset: 0;
-      z-index: -2;
-      overflow: hidden;
+      z-index: -3;
+      background-color: #270d0c;
+      background-image:
+        linear-gradient(rgba(12, 3, 4, 0.08), rgba(12, 3, 4, 0.6)),
+        repeating-linear-gradient(
+          0deg,
+          transparent 0 48px,
+          rgba(8, 2, 3, 0.8) 49px 53px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          transparent 0 74px,
+          rgba(8, 2, 3, 0.72) 75px 79px
+        ),
+        linear-gradient(180deg, #84201d 0%, #4a1715 42%, #260d0d 100%);
+      background-size: auto, auto, 150px 102px, auto;
+      background-position: center, center, 0 0, center;
+    }
+
+    .wall::before {
+      content: "";
+      position: fixed;
+      inset: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% -20%, rgba(108, 76, 222, 0.2), transparent 55%),
-        radial-gradient(ellipse at 100% 80%, rgba(29, 165, 190, 0.12), transparent 40%);
+        radial-gradient(ellipse at 50% 20%, rgba(255, 51, 75, 0.24), transparent 55%),
+        linear-gradient(180deg, rgba(255, 30, 45, 0.13), transparent 45%);
     }
 
     .stars {
-      position: absolute;
+      position: fixed;
       inset: 0;
-      opacity: 0.48;
-      background-image: radial-gradient(rgba(220, 225, 255, 0.6) 1px, transparent 1px);
-      background-size: 34px 34px;
-      mask-image: linear-gradient(to bottom, black, transparent 90%);
-    }
-
-    /* Decorative rotating planet */
-    .planet-wrap {
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      top: 21%;
-      right: max(4%, calc((100vw - 1200px) / 2));
-      opacity: 0.32;
-      animation: planet-float 9s ease-in-out infinite alternate;
-    }
-
-    .planet {
-      position: absolute;
-      inset: 35px;
-      overflow: hidden;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 25%, #f5b5ff 0 4%, transparent 5%),
-        radial-gradient(ellipse at 65% 35%, #4fd5de 0 13%, transparent 14%),
-        radial-gradient(ellipse at 35% 65%, #805ce5 0 20%, transparent 21%),
-        linear-gradient(135deg, #33205e, #9657d8 48%, #29b5c7);
-      box-shadow: inset -22px -12px 35px rgba(4, 6, 20, 0.72), 0 0 55px rgba(130, 102, 255, 0.28);
-      animation: planet-spin 18s linear infinite;
-    }
-
-    .planet::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        12deg,
-        transparent 0 25px,
-        rgba(255, 255, 255, 0.13) 27px 31px,
-        transparent 34px 54px
-      );
-      mix-blend-mode: screen;
-    }
-
-    .planet-ring {
-      position: absolute;
-      width: 330px;
-      height: 105px;
-      left: -25px;
-      top: 86px;
-      border: 2px solid rgba(185, 163, 255, 0.75);
-      border-radius: 50%;
-      transform: rotate(-20deg);
-      box-shadow: 0 0 16px rgba(164, 139, 255, 0.18);
-    }
-
-    .orb {
-      position: absolute;
-      width: 360px;
-      aspect-ratio: 1;
-      border-radius: 50%;
-      filter: blur(100px);
-      opacity: 0.2;
-      animation: float 12s ease-in-out infinite alternate;
-    }
-
-    .orb.one {
-      top: 10%;
-      left: -180px;
-      background: var(--purple);
-    }
-
-    .orb.two {
-      right: -180px;
-      bottom: 5%;
-      background: var(--cyan);
-      animation-delay: -5s;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle, #fff4e6 0 1px, transparent 1.8px),
+        radial-gradient(circle, rgba(255, 54, 74, 0.95) 0 1.5px, transparent 2px),
+        radial-gradient(circle, rgba(255, 220, 199, 0.7) 0 1px, transparent 1.7px);
+      background-size: 107px 91px, 157px 131px, 211px 179px;
+      background-position: 8px 13px, 51px 37px, 80px 62px;
+      animation: star-drift 24s linear infinite;
     }
 
     .topbar {
-      width: min(1120px, calc(100% - 40px));
-      height: 76px;
+      position: relative;
+      width: min(1120px, calc(100% - 36px));
+      min-height: 70px;
       margin: 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid var(--line);
+      animation: drop-in 0.7s both;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 18px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
+      gap: 10px;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 850;
+      letter-spacing: 0.16em;
+      text-decoration: none;
     }
 
-    .brand-mark {
-      position: relative;
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--cyan);
-      box-shadow: 0 0 24px rgba(98, 229, 233, 0.15);
+    .brand-icon {
+      color: #ff5365;
+      font-size: 24px;
+      text-shadow: 0 0 15px #ff334b;
+      animation: twinkle 2.4s ease-in-out infinite;
     }
 
-    .brand-mark::after {
-      content: "";
-      position: absolute;
-      top: 2px;
-      right: 2px;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--pink);
-      box-shadow: 0 0 10px var(--pink);
-    }
-
-    .top-actions {
+    .nav {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 7px;
     }
 
-    .home-nav {
-      display: flex;
-      gap: 6px;
-      padding: 5px;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 13px;
-    }
-
-    .home-nav a {
-      padding: 8px 11px;
-      color: var(--muted);
-      text-decoration: none;
-      border-radius: 9px;
-      font-size: 13px;
-      transition: color 0.2s, background 0.2s;
-    }
-
-    .home-nav a:hover,
-    .home-nav a.active {
-      color: var(--text);
-      background: rgba(164, 139, 255, 0.14);
-    }
-
-    .small-button {
+    .nav a, .theme-button {
       padding: 9px 13px;
       color: var(--text);
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 12px;
+      text-decoration: none;
+      font-size: 13px;
       cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s;
+      transition: transform 0.2s, border-color 0.2s, background 0.2s;
     }
 
-    .small-button:hover {
+    .nav a:hover, .theme-button:hover {
       transform: translateY(-2px);
-      border-color: var(--cyan);
+      border-color: var(--red);
     }
 
     main {
-      width: min(920px, calc(100% - 40px));
+      width: min(920px, calc(100% - 36px));
       margin: 0 auto;
-      padding: 78px 0 60px;
+      padding: 78px 0 54px;
     }
 
     .intro {
       text-align: center;
-      animation: intro-in 1s cubic-bezier(.2, .8, .2, 1) both;
+      animation: intro-in 1.1s cubic-bezier(.2, .8, .2, 1) both;
     }
 
-    .eyebrow {
+    .intro-tag {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 7px 12px;
-      color: var(--cyan);
-      background: var(--panel);
-      border: 1px solid var(--line);
+      color: #ffd2c5;
+      background: rgba(32, 6, 8, 0.55);
+      border: 1px solid rgba(255, 130, 120, 0.35);
       border-radius: 99px;
-      font-size: 12px;
-      letter-spacing: 0.08em;
+      font-size: 11px;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
     }
 
-    .eyebrow span {
+    .intro-tag::before {
+      content: "";
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--pink);
-      box-shadow: 0 0 10px var(--pink);
+      background: #ff5265;
+      box-shadow: 0 0 12px #ff334b;
     }
 
     h1 {
-      margin: 20px 0 10px;
-      font-size: clamp(52px, 11vw, 100px);
-      line-height: 0.95;
-      letter-spacing: -0.085em;
+      margin: 22px 0 10px;
+      color: #fff8f4;
+      font-family: "Segoe Script", "Brush Script MT", cursive;
+      font-size: clamp(72px, 15vw, 130px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.01em;
+      text-shadow:
+        0 0 8px #fff,
+        0 0 18px #ff7778,
+        0 0 38px #ff334b,
+        0 0 75px rgba(255, 35, 59, 0.75);
+      animation: neon-pulse 3s ease-in-out infinite;
     }
 
     h1 span {
-      color: transparent;
-      background: linear-gradient(100deg, var(--purple), var(--cyan) 55%, var(--pink));
-      background-clip: text;
-      -webkit-background-clip: text;
+      display: inline-block;
+      animation: title-arrive 1.3s 0.2s both;
     }
 
     .subhead {
       max-width: 470px;
-      margin: 18px auto 0;
-      color: var(--muted);
+      margin: 12px auto 0;
+      color: #f0c4bc;
       line-height: 1.7;
     }
 
     .search-panel {
-      max-width: 720px;
-      margin: 38px auto 0;
-      padding: 8px;
+      max-width: 620px;
+      min-height: 52px;
+      margin: 34px auto 0;
+      padding: 6px 8px 6px 15px;
       display: flex;
-      gap: 8px;
-      border: 1px solid var(--line);
-      border-radius: 19px;
-      background: var(--panel);
-      box-shadow: 0 18px 70px rgba(0, 0, 0, 0.22);
-      backdrop-filter: blur(16px);
-      transition: border-color 0.2s, box-shadow 0.2s;
+      align-items: center;
+      gap: 10px;
+      border: 1px solid rgba(255, 89, 105, 0.75);
+      border-radius: 99px;
+      background: rgba(22, 5, 7, 0.78);
+      box-shadow: 0 0 20px rgba(255, 38, 58, 0.12);
+      transition: box-shadow 0.2s, border-color 0.2s;
     }
 
     .search-panel:focus-within {
-      border-color: rgba(98, 229, 233, 0.65);
-      box-shadow: 0 0 0 4px rgba(98, 229, 233, 0.08), 0 18px 70px rgba(0, 0, 0, 0.22);
+      border-color: #ff9a9f;
+      box-shadow: 0 0 0 4px rgba(255, 51, 75, 0.12), 0 0 28px rgba(255, 38, 58, 0.22);
     }
 
-    .search-icon {
-      align-self: center;
-      padding-left: 12px;
-      color: var(--muted);
+    .search-symbol {
+      color: #ff596a;
+      font-size: 19px;
     }
 
     .search-panel input {
       flex: 1;
       min-width: 0;
-      padding: 13px 8px;
-      color: var(--text);
+      padding: 9px 0;
+      color: white;
       background: transparent;
       border: 0;
       outline: 0;
     }
 
     .search-panel input::placeholder {
-      color: var(--muted);
+      color: #bd8580;
     }
 
-    .go-button {
-      padding: 0 22px;
-      color: #080912;
-      background: linear-gradient(110deg, var(--cyan), #b8fff0);
-      border: 0;
-      border-radius: 13px;
-      font-weight: 850;
+    .search-button {
+      padding: 9px 17px;
+      color: white;
+      background: #d9283d;
+      border: 1px solid #ff6473;
+      border-radius: 99px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.2s, filter 0.2s, box-shadow 0.2s;
+      transition: transform 0.2s, background 0.2s;
     }
 
-    .go-button:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.08);
-      box-shadow: 0 8px 25px rgba(98, 229, 233, 0.2);
+    .search-button:hover {
+      transform: scale(1.04);
+      background: #f23b50;
     }
 
     .message {
-      min-height: 22px;
-      margin: 12px 4px 0;
-      color: var(--muted);
-      text-align: center;
-      font-size: 13px;
+      min-height: 20px;
+      margin: 11px 0 0;
+      color: #e4aaa4;
+      font-size: 12px;
     }
+
+    .lights {
+      position: relative;
+      height: 86px;
+      max-width: 1000px;
+      margin: 16px auto 0;
+      pointer-events: none;
+    }
+
+    .wire {
+      position: absolute;
+      left: -3%;
+      right: -3%;
+      top: 0;
+      height: 60px;
+      border-bottom: 2px solid rgba(10, 5, 5, 0.9);
+      border-radius: 0 0 50% 50%;
+      transform: rotate(1deg);
+    }
+
+    .bulb {
+      position: absolute;
+      top: 40px;
+      width: 12px;
+      height: 21px;
+      border-radius: 50% 50% 45% 45%;
+      background: radial-gradient(circle at 35% 30%, #fff8cf, #ffc75e 48%, #9c4a21 85%);
+      box-shadow: 0 0 10px #ffc967, 0 0 25px rgba(255, 192, 84, 0.65);
+      animation: bulb-glow 2.2s ease-in-out infinite alternate;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      width: 4px;
+      height: 13px;
+      left: 4px;
+      top: -13px;
+      background: #201111;
+    }
+
+    .bulb:nth-of-type(2) { left: 7%; animation-delay: 0.2s; }
+    .bulb:nth-of-type(3) { left: 19%; top: 51px; animation-delay: 0.8s; }
+    .bulb:nth-of-type(4) { left: 32%; animation-delay: 1.1s; }
+    .bulb:nth-of-type(5) { left: 45%; top: 53px; animation-delay: 0.4s; }
+    .bulb:nth-of-type(6) { left: 59%; animation-delay: 1.4s; }
+    .bulb:nth-of-type(7) { left: 73%; top: 52px; animation-delay: 0.7s; }
+    .bulb:nth-of-type(8) { left: 86%; animation-delay: 1.7s; }
+    .bulb:nth-of-type(9) { left: 96%; top: 48px; animation-delay: 0.5s; }
 
     .section-heading {
       display: flex;
-      align-items: end;
       justify-content: space-between;
-      margin: 55px 0 16px;
-      animation: rise 0.8s 0.2s both;
+      align-items: end;
+      margin: 30px 0 18px;
+      animation: rise 0.8s 0.25s both;
     }
 
     .section-heading h2 {
       margin: 0;
       font-size: 16px;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.04em;
     }
 
     .section-heading span {
-      color: var(--muted);
+      color: #e4aaa4;
       font-size: 12px;
     }
 
-    .tiles {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 13px;
+    .shortcuts {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
-    .tile {
-      min-height: 145px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      color: var(--text);
-      text-decoration: none;
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      backdrop-filter: blur(12px);
-      transition: transform 0.25s, border-color 0.25s, background 0.25s;
+    .shortcut {
+      width: 66px;
+      height: 66px;
+      display: grid;
+      place-items: center;
+      color: var(--shortcut-color, #ff5365);
+      background: rgba(29, 6, 8, 0.75);
+      border: 1px solid var(--shortcut-color, #ff5365);
+      border-radius: 50%;
+      box-shadow: 0 0 12px rgba(255, 44, 63, 0.18);
+      cursor: pointer;
+      transition: transform 0.22s, box-shadow 0.22s, background 0.22s;
       animation: rise 0.7s both;
     }
 
-    .tile:nth-child(2) { animation-delay: 0.08s; }
-    .tile:nth-child(3) { animation-delay: 0.16s; }
-    .tile:nth-child(4) { animation-delay: 0.24s; }
+    .shortcut:nth-child(2) { animation-delay: 0.08s; }
+    .shortcut:nth-child(3) { animation-delay: 0.16s; }
+    .shortcut:nth-child(4) { animation-delay: 0.24s; }
+    .shortcut:nth-child(5) { animation-delay: 0.32s; }
+    .shortcut:nth-child(6) { animation-delay: 0.4s; }
 
-    .tile:hover {
-      transform: translateY(-6px) rotate(-0.5deg);
-      border-color: rgba(164, 139, 255, 0.65);
-      background: var(--panel-solid);
+    .shortcut:hover {
+      transform: translateY(-5px) scale(1.07);
+      background: rgba(80, 10, 18, 0.8);
+      box-shadow: 0 0 24px rgba(255, 44, 63, 0.42);
     }
 
-    .tile[hidden] {
+    .shortcut[hidden] {
       display: none;
     }
 
-    .tile-icon {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      color: var(--cyan);
-      background: rgba(98, 229, 233, 0.08);
-      border: 1px solid rgba(98, 229, 233, 0.15);
-      border-radius: 13px;
-      font-size: 18px;
+    .shortcut svg {
+      width: 25px;
+      height: 25px;
+      fill: currentColor;
     }
 
-    .tile strong {
-      display: block;
-      font-size: 14px;
+    .shortcut-label {
+      width: 100%;
+      color: #f0c4bc;
+      text-align: center;
+      font-size: 11px;
     }
 
-    .tile small {
-      display: block;
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 12px;
+    .shortcut-wrap {
+      width: 78px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      animation: rise 0.7s both;
     }
 
     footer {
-      margin-top: 30px;
-      color: var(--muted);
+      margin-top: 40px;
+      color: #d7a39c;
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
       line-height: 1.6;
     }
 
@@ -454,101 +418,86 @@ Replace everything in index.html with this. It adds an Orbit browser-tab icon, a
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(18px); }
+    @keyframes title-arrive {
+      from { opacity: 0; transform: translateY(15px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes drop-in {
+      from { opacity: 0; transform: translateY(-16px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes float {
-      from { transform: translate3d(0, -15px, 0) scale(0.9); }
-      to { transform: translate3d(45px, 35px, 0) scale(1.12); }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes planet-spin {
-      from { filter: hue-rotate(0deg); }
-      to { filter: hue-rotate(360deg); }
+    @keyframes neon-pulse {
+      0%, 100% { text-shadow: 0 0 8px #fff, 0 0 18px #ff7778, 0 0 38px #ff334b, 0 0 75px rgba(255, 35, 59, 0.75); }
+      50% { text-shadow: 0 0 5px #fff, 0 0 13px #ff7778, 0 0 25px #ff334b, 0 0 52px rgba(255, 35, 59, 0.55); }
     }
 
-    @keyframes planet-float {
-      from { transform: translateY(-8px) rotate(-5deg); }
-      to { transform: translateY(12px) rotate(5deg); }
+    @keyframes bulb-glow {
+      from { filter: brightness(0.82); }
+      to { filter: brightness(1.25); }
     }
 
-    @media (max-width: 700px) {
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(0.9); }
+    }
+
+    @keyframes star-drift {
+      from { background-position: 8px 13px, 51px 37px, 80px 62px; }
+      to { background-position: 108px 113px, -49px 137px, 180px -38px; }
+    }
+
+    @media (max-width: 600px) {
       .topbar {
-        width: calc(100% - 28px);
+        width: calc(100% - 24px);
+        min-height: 64px;
       }
 
-      .brand {
-        font-size: 15px;
-        gap: 8px;
-      }
-
-      .home-nav a {
-        padding: 8px;
-        font-size: 12px;
-      }
-
-      .small-button {
-        padding: 8px 10px;
-      }
-
-      .planet-wrap {
-        top: 19%;
-        right: -125px;
-        transform: scale(0.75);
-        opacity: 0.2;
-      }
-
-      main {
-        padding-top: 55px;
-      }
-
-      .tiles {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .tile {
-        min-height: 130px;
-      }
-
-      .search-panel {
-        flex-wrap: wrap;
-      }
-
-      .go-button {
-        flex: 0 0 100%;
-        min-height: 46px;
-      }
-
-      .section-heading {
-        margin-top: 42px;
-      }
-    }
-
-    @media (max-width: 430px) {
-      .topbar {
-        height: 68px;
-      }
-
-      .home-nav a {
-        padding: 7px 6px;
+      .nav a, .theme-button {
+        padding: 8px 9px;
         font-size: 11px;
       }
 
-      .home-nav {
-        gap: 2px;
+      .brand {
+        font-size: 12px;
+        letter-spacing: 0.1em;
       }
 
-      .top-actions {
-        gap: 6px;
+      main {
+        width: calc(100% - 28px);
+        padding-top: 54px;
+      }
+
+      .lights {
+        height: 68px;
+        margin-top: 22px;
+      }
+
+      .bulb {
+        transform: scale(0.8);
+      }
+
+      .search-panel {
+        gap: 7px;
+      }
+
+      .search-button {
+        padding: 9px 12px;
+      }
+
+      .section-heading {
+        margin-top: 20px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
+      *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         scroll-behavior: auto !important;
@@ -559,124 +508,156 @@ Replace everything in index.html with this. It adds an Orbit browser-tab icon, a
 </head>
 
 <body>
-  <div class="space" aria-hidden="true">
-    <div class="stars"></div>
-    <div class="planet-wrap">
-      <div class="planet-ring"></div>
-      <div class="planet"></div>
-    </div>
-    <div class="orb one"></div>
-    <div class="orb two"></div>
-  </div>
+  <div class="wall" aria-hidden="true"></div>
+  <div class="stars" aria-hidden="true"></div>
 
   <header class="topbar" id="home">
-    <div class="brand">
-      <span class="brand-mark" aria-hidden="true">✦</span>
+    <a class="brand" href="#home" aria-label="Orbit home">
+      <span class="brand-icon" aria-hidden="true">✦</span>
       ORBIT
-    </div>
+    </a>
 
-    <div class="top-actions">
-      <nav class="home-nav" aria-label="Main navigation">
-        <a class="active" href="#home">Home</a>
-        <a href="#shortcuts">Shortcuts</a>
-      </nav>
-
-      <button class="small-button" id="themeButton" type="button" aria-label="Switch color theme">
-        ◐ Theme
-      </button>
-    </div>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#shortcuts">Shortcuts</a>
+      <button class="theme-button" id="themeButton" type="button">◐ Theme</button>
+    </nav>
   </header>
 
   <main>
     <section class="intro">
-      <div class="eyebrow"><span></span> Your web launchpad</div>
-      <h1>Find your <span>orbit.</span></h1>
-      <p class="subhead">
-        A focused launchpad for your favorite places on the web.
-      </p>
+      <div class="intro-tag">A little space of your own</div>
+      <h1><span>Orbit</span></h1>
+      <p class="subhead">Your favorite shortcuts, gathered in one cozy corner.</p>
 
-      <form class="search-panel" id="demoForm">
-        <span class="search-icon" aria-hidden="true">⌕</span>
+      <form class="search-panel" id="searchForm">
+        <span class="search-symbol" aria-hidden="true">✦</span>
         <input
-          id="siteInput"
+          id="searchInput"
           type="text"
           placeholder="Search your shortcuts..."
           aria-label="Search shortcuts"
         >
-        <button class="go-button" type="submit">Explore ↗</button>
+        <button class="search-button" type="submit">Search</button>
       </form>
 
       <p class="message" id="message" aria-live="polite">
-        Search filters the shortcut cards below. The URL box is demo-only.
+        Search filters the shortcut buttons below. This is a visual demo.
       </p>
     </section>
+
+    <div class="lights" aria-hidden="true">
+      <div class="wire"></div>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+      <span class="bulb"></span>
+    </div>
 
     <section id="shortcuts" aria-labelledby="shortcutsTitle">
       <div class="section-heading">
         <h2 id="shortcutsTitle">Quick shortcuts</h2>
-        <span>Pick a place to start</span>
+        <span>Choose a button</span>
       </div>
 
-      <div class="tiles" id="tiles">
-        <a class="tile" href="#shortcuts" data-name="learning study school">
-          <span class="tile-icon" aria-hidden="true">✧</span>
-          <span><strong>Learning</strong><small>Study and school tools</small></span>
-        </a>
+      <div class="shortcuts">
+        <div class="shortcut-wrap" data-search="video">
+          <button class="shortcut" type="button" aria-label="Video shortcut" style="--shortcut-color:#ff5365">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.58 7.19a2.99 2.99 0 0 0-2.11-2.12C17.61 4.56 12 4.56 12 4.56s-5.61 0-7.47.51a2.99 2.99 0 0 0-2.11 2.12C1.91 9.05 1.91 12 1.91 12s0 2.95.51 4.81a2.99 2.99 0 0 0 2.11 2.12c1.86.51 7.47.51 7.47.51s5.61 0 7.47-.51a2.99 2.99 0 0 0 2.11-2.12c.51-1.86.51-4.81.51-4.81s0-2.95-.51-4.81ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg>
+          </button>
+          <span class="shortcut-label">Video</span>
+        </div>
 
-        <a class="tile" href="#shortcuts" data-name="creative design art">
-          <span class="tile-icon" aria-hidden="true">◈</span>
-          <span><strong>Creative</strong><small>Ideas and inspiration</small></span>
-        </a>
+        <div class="shortcut-wrap" data-search="games">
+          <button class="shortcut" type="button" aria-label="Games shortcut" style="--shortcut-color:#a9a4ff">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.3A18.8 18.8 0 0 0 15 3.8l-.6 1.2a17.4 17.4 0 0 0-4.8 0L9 3.8a18.8 18.8 0 0 0-4.7 1.5C1.3 9.7.5 13.9.9 18a19 19 0 0 0 5.8 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.6 13.6 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a19 19 0 0 0 5.8-2.9c.5-4.8-.8-8.9-3.4-12.7ZM8.5 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
+          </button>
+          <span class="shortcut-label">Games</span>
+        </div>
 
-        <a class="tile" href="#shortcuts" data-name="reading books articles">
-          <span class="tile-icon" aria-hidden="true">▤</span>
-          <span><strong>Reading</strong><small>Books and articles</small></span>
-        </a>
+        <div class="shortcut-wrap" data-search="music">
+          <button class="shortcut" type="button" aria-label="Music shortcut" style="--shortcut-color:#ff6374">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2a3.7 3.7 0 1 1-2-3.3V7.1c2.5.1 4.6-.6 6.2-2.1v3.2c1.1 1 2.4 1.5 4 1.6V6.4c-2.9-.1-5.2-1.2-6.2-3.4H12Z"/></svg>
+          </button>
+          <span class="shortcut-label">Music</span>
+        </div>
 
-        <a class="tile" href="#shortcuts" data-name="favorites saved">
-          <span class="tile-icon" aria-hidden="true">☆</span>
-          <span><strong>Favorites</strong><small>Your saved places</small></span>
-        </a>
+        <div class="shortcut-wrap" data-search="stream">
+          <button class="shortcut" type="button" aria-label="Stream shortcut" style="--shortcut-color:#c08aff">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3v3l4-3h7a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3Zm-1 11h-2v-3.5c0-1-.4-1.6-1.3-1.6-.7 0-1.2.5-1.4 1.1-.1.2-.1.5-.1.7V14h-2v-3.5c0-.9-.4-1.6-1.3-1.6-.7 0-1.2.5-1.4 1.1-.1.2-.1.5-.1.7V14h-2V7.5h2v.9c.3-.5 1-1.1 2.2-1.1 1 0 1.8.5 2.1 1.3.4-.6 1.1-1.3 2.4-1.3 1.6 0 2.9 1 2.9 3.3V14Z"/></svg>
+          </button>
+          <span class="shortcut-label">Stream</span>
+        </div>
+
+        <div class="shortcut-wrap" data-search="creative">
+          <button class="shortcut" type="button" aria-label="Creative shortcut" style="--shortcut-color:#ff9c66">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20h1.2a2 2 0 0 0 1.5-3.3 1 1 0 0 1 .8-1.7H17a5 5 0 0 0 5-5c0-5.5-4.5-10-10-10Zm-5 11a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
+          </button>
+          <span class="shortcut-label">Creative</span>
+        </div>
+
+        <div class="shortcut-wrap" data-search="saved favorites">
+          <button class="shortcut" type="button" aria-label="Saved shortcut" style="--shortcut-color:#ffbb69">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1L12 2Z"/></svg>
+          </button>
+          <span class="shortcut-label">Saved</span>
+        </div>
       </div>
     </section>
 
     <footer>
-      Orbit is a visual demo. The shortcut cards are examples and the URL box does not open or unblock sites.
+      Orbit is a visual homepage demo. Shortcut buttons do not open websites, and the search does not browse the web.
     </footer>
   </main>
 
   <script>
-    const input = document.getElementById("siteInput");
-    const form = document.getElementById("demoForm");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
     const message = document.getElementById("message");
-    const tiles = [...document.querySelectorAll(".tile")];
+    const shortcutCards = [...document.querySelectorAll(".shortcut-wrap")];
     const themeButton = document.getElementById("themeButton");
 
-    input.addEventListener("input", () => {
-      const query = input.value.trim().toLowerCase();
-      let visibleCount = 0;
+    function filterShortcuts() {
+      const query = searchInput.value.trim().toLowerCase();
+      let visible = 0;
 
-      tiles.forEach((tile) => {
-        const searchableText = `\({tile.textContent} \){tile.dataset.name}`.toLowerCase();
-        const matches = searchableText.includes(query);
-        tile.hidden = !matches;
-        if (matches) visibleCount++;
+      shortcutCards.forEach((card) => {
+        const label = card.querySelector(".shortcut-label").textContent.toLowerCase();
+        const keywords = card.dataset.search.toLowerCase();
+        const matches = !query || label.includes(query) || keywords.includes(query);
+
+        card.hidden = !matches;
+        if (matches) visible++;
       });
 
-      message.textContent = query
-        ? `\({visibleCount} shortcut\){visibleCount === 1 ? "" : "s"} found.`
-        : "Search filters the shortcut cards below. The URL box is demo-only.";
-    });
+      if (query) {
+        message.textContent = `\({visible} shortcut\){visible === 1 ? "" : "s"} found.`;
+      } else {
+        message.textContent = "Search filters the shortcut buttons below. This is a visual demo.";
+      }
+    }
 
-    form.addEventListener("submit", (event) => {
+    searchInput.addEventListener("input", filterShortcuts);
+
+    searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      message.textContent = "This is a demo search box. It does not open or unblock websites.";
+      filterShortcuts();
+
+      if (!searchInput.value.trim()) {
+        message.textContent = "Type a shortcut name to filter the buttons.";
+      }
     });
 
     themeButton.addEventListener("click", () => {
       document.body.classList.toggle("light");
-      const isLight = document.body.classList.contains("light");
-      document.querySelector('meta[name="theme-color"]').content = isLight ? "#f3f2fb" : "#080912";
+      const lightMode = document.body.classList.contains("light");
+      document.querySelector('meta[name="theme-color"]').content =
+        lightMode ? "#f5ded5" : "#170708";
     });
   </script>
 </body>
