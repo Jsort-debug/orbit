@@ -3,38 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#170708">
-  <title>Snowy | Home</title>
-
-  <link
-    rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23170708'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-size='43' fill='%23ff596a'%3E%E2%9D%84%3C/text%3E%3C/svg%3E"
-  >
+  <meta name="theme-color" content="#f7f8fc">
+  <title>Orbit Study | Your learning space</title>
 
   <style>
     :root {
-      color-scheme: dark;
-      --text: #fff5f4;
-      --muted: #bc8585;
-      --red: #ff334b;
-      --panel: rgba(25, 5, 7, 0.86);
-      --line: rgba(255, 110, 125, 0.4);
+      color-scheme: light;
+      --background: #f7f8fc;
+      --surface: #ffffff;
+      --text: #20243a;
+      --muted: #767d96;
+      --line: #e8eaf2;
+      --purple: #6b55e8;
+      --purple-light: #f0edff;
+      --blue: #4285f4;
+      --green: #2da77a;
+      --orange: #e58b39;
+      --shadow: 0 8px 26px rgba(34, 39, 78, 0.07);
     }
 
     * {
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
-      min-height: 100vh;
       margin: 0;
-      overflow-x: hidden;
+      min-height: 100vh;
       color: var(--text);
-      background: #210b0b;
+      background: var(--background);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
@@ -42,416 +38,475 @@
       font: inherit;
     }
 
-    /* Brick wall background */
-    .wall {
-      position: fixed;
-      inset: 0;
-      z-index: -3;
-      background-color: #321313;
-      background-image:
-        linear-gradient(to bottom, rgba(255, 22, 38, 0.56), transparent 28%),
-        linear-gradient(rgba(7, 2, 3, 0.18), rgba(7, 2, 3, 0.42)),
-        repeating-linear-gradient(
-          0deg,
-          transparent 0 48px,
-          rgba(10, 3, 4, 0.94) 49px 53px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          transparent 0 73px,
-          rgba(10, 3, 4, 0.88) 74px 79px
-        ),
-        linear-gradient(180deg, #84211e 0%, #511815 35%, #2a1010 100%);
-      background-size: auto, auto, auto, 150px 102px, auto;
-      background-position: center, center, center, 0 0, center;
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr);
     }
 
-    .wall-glow {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 50% 12%, rgba(255, 35, 54, 0.28), transparent 43%),
-        radial-gradient(ellipse at 50% 75%, rgba(255, 71, 54, 0.13), transparent 50%),
-        linear-gradient(180deg, transparent 55%, rgba(10, 2, 3, 0.28));
-    }
-
-    #starCanvas {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-    }
-
-    .topbar {
-      position: relative;
-      z-index: 1;
-      width: min(1120px, calc(100% - 36px));
-      height: 66px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid rgba(255, 190, 180, 0.16);
-      animation: drop-in 0.7s both;
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 22px 15px;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
+      padding: 4px 10px 24px;
       color: var(--text);
-      font-size: 13px;
+      font-size: 19px;
       font-weight: 850;
-      letter-spacing: 0.16em;
+      letter-spacing: -0.04em;
       text-decoration: none;
     }
 
     .brand-mark {
-      color: #ff5b67;
-      font-size: 21px;
-      text-shadow: 0 0 12px #ff334b;
-      animation: twinkle 2.4s ease-in-out infinite;
-    }
-
-    .nav {
-      display: flex;
-      gap: 8px;
-    }
-
-    .nav a {
-      padding: 8px 12px;
-      color: #d7aaaa;
-      background: rgba(25, 5, 7, 0.56);
-      border: 1px solid rgba(255, 165, 165, 0.16);
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 12px;
-      transition: 0.2s ease;
-    }
-
-    .nav a:hover {
+      width: 35px;
+      height: 35px;
+      display: grid;
+      place-items: center;
       color: white;
-      border-color: var(--red);
-      transform: translateY(-2px);
+      background: linear-gradient(135deg, #816df4, #5d49dd);
+      border-radius: 12px;
+      box-shadow: 0 5px 13px rgba(107, 85, 232, 0.25);
     }
 
-    main {
-      position: relative;
-      z-index: 1;
-      width: min(900px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 50px 0 60px;
-    }
-
-    .intro {
-      text-align: center;
-      animation: intro-in 1s cubic-bezier(.2, .8, .2, 1) both;
-    }
-
-    .season-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      color: #ffd5d8;
-      background: rgba(31, 5, 8, 0.72);
-      border: 1px solid rgba(255, 125, 139, 0.35);
-      border-radius: 99px;
-      font-size: 11px;
+    .nav-label {
+      margin: 14px 10px 8px;
+      color: #a0a5b7;
+      font-size: 10px;
+      font-weight: 750;
       letter-spacing: 0.12em;
       text-transform: uppercase;
     }
 
-    .season-label span {
-      color: #fff;
-      text-shadow: 0 0 9px #dff5ff;
-    }
-
-    h1 {
-      margin: 20px 0 10px;
-      color: #fff7f6;
-      font-family: "Segoe Script", "Brush Script MT", cursive;
-      font-size: clamp(76px, 15vw, 132px);
-      font-weight: 500;
-      line-height: 1.05;
-      letter-spacing: 0.01em;
-      text-shadow:
-        0 0 5px #fff,
-        0 0 14px #ffbdc3,
-        0 0 28px #ff5967,
-        0 0 55px rgba(255, 38, 58, 0.8);
-      animation: neon-pulse 3s ease-in-out infinite;
-    }
-
-    h1 span {
-      display: inline-block;
-      animation: title-arrive 1.1s 0.15s both;
-    }
-
-    .subhead {
-      margin: 0 auto;
-      color: #e2b9b6;
-      font-size: 14px;
-      line-height: 1.65;
-    }
-
-    /* Decorative string lights */
-    .lights {
-      position: relative;
-      height: 118px;
-      margin: 4px calc((900px - 100vw) / 2) 0;
-      pointer-events: none;
-    }
-
-    .lights svg {
-      position: absolute;
-      inset: 0;
+    .side-link {
       width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-
-    .light-wire {
-      fill: none;
-      stroke: rgba(12, 5, 5, 0.95);
-      stroke-width: 3;
-    }
-
-    .bulb {
-      position: absolute;
-      top: var(--top);
-      left: var(--left);
-      width: 12px;
-      height: 20px;
-      border-radius: 50% 50% 46% 46%;
-      background: radial-gradient(circle at 35% 25%, #fff8d5, #ffd178 45%, #a95420 90%);
-      box-shadow: 0 0 10px #ffd178, 0 0 24px rgba(255, 191, 89, 0.72);
-      animation: bulb-glow 2.2s ease-in-out infinite alternate;
-      animation-delay: var(--delay, 0s);
-    }
-
-    .bulb::before {
-      content: "";
-      position: absolute;
-      top: -12px;
-      left: 4px;
-      width: 4px;
-      height: 13px;
-      background: #160b0b;
-    }
-
-    .search-panel {
-      width: min(480px, 100%);
-      height: 46px;
-      margin: 16px auto 0;
-      padding: 5px 8px 5px 15px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: rgba(24, 5, 7, 0.88);
-      border: 1px solid rgba(255, 58, 76, 0.78);
-      border-radius: 99px;
-      box-shadow: 0 0 18px rgba(255, 37, 57, 0.12);
-      transition: box-shadow 0.2s, border-color 0.2s;
-    }
-
-    .search-panel:focus-within {
-      border-color: #ffb1b8;
-      box-shadow: 0 0 0 4px rgba(255, 51, 75, 0.1), 0 0 28px rgba(255, 37, 57, 0.25);
-    }
-
-    .search-symbol {
-      color: var(--red);
-      font-size: 19px;
-    }
-
-    .search-panel input {
-      flex: 1;
-      min-width: 0;
-      padding: 8px 0;
-      color: white;
+      gap: 11px;
+      padding: 11px 12px;
+      color: #626980;
       background: transparent;
       border: 0;
-      outline: 0;
+      border-radius: 11px;
+      text-align: left;
+      text-decoration: none;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s, transform 0.18s;
+    }
+
+    .side-link:hover {
+      color: var(--purple);
+      background: #f6f4ff;
+    }
+
+    .side-link.active {
+      color: var(--purple);
+      background: var(--purple-light);
+      font-weight: 700;
+    }
+
+    .side-icon {
+      width: 20px;
+      text-align: center;
+      font-size: 16px;
+    }
+
+    .sidebar-note {
+      position: absolute;
+      right: 15px;
+      bottom: 18px;
+      left: 15px;
+      padding: 14px;
+      background: #f7f6ff;
+      border: 1px solid #eeebff;
+      border-radius: 14px;
+      color: #62617a;
+      font-size: 11px;
+      line-height: 1.55;
+    }
+
+    .sidebar-note strong {
+      display: block;
+      margin-bottom: 4px;
+      color: #403775;
       font-size: 12px;
     }
 
-    .search-panel input::placeholder {
-      color: #b67d7d;
+    .main {
+      min-width: 0;
+      padding: 0 34px 45px;
     }
 
-    .search-button {
-      padding: 7px 13px;
-      color: #fff;
-      background: #a91c30;
-      border: 1px solid rgba(255, 138, 148, 0.5);
-      border-radius: 99px;
-      font-size: 11px;
-      cursor: pointer;
-      transition: 0.2s ease;
-    }
-
-    .search-button:hover {
-      background: #e52d46;
-      transform: scale(1.04);
-    }
-
-    .message {
-      min-height: 18px;
-      margin: 8px 0 0;
-      color: #d19b98;
-      font-size: 11px;
-    }
-
-    .shortcuts {
+    .topbar {
+      min-height: 70px;
       display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin: 18px auto 0;
-    }
-
-    .shortcut-wrap {
-      width: 43px;
-      display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      animation: rise 0.65s both;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
     }
 
-    .shortcut-wrap:nth-child(2) { animation-delay: 0.07s; }
-    .shortcut-wrap:nth-child(3) { animation-delay: 0.14s; }
-    .shortcut-wrap:nth-child(4) { animation-delay: 0.21s; }
-    .shortcut-wrap:nth-child(5) { animation-delay: 0.28s; }
-    .shortcut-wrap:nth-child(6) { animation-delay: 0.35s; }
+    .crumb {
+      color: var(--muted);
+      font-size: 12px;
+    }
 
-    .shortcut-wrap[hidden] {
+    .profile {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      color: #5543bd;
+      background: #eeeaff;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .content {
+      width: min(100%, 1050px);
+      margin: 0 auto;
+    }
+
+    .welcome {
+      padding: 35px 0 22px;
+      animation: rise-in 0.65s both;
+    }
+
+    .welcome h1 {
+      margin: 0;
+      font-size: clamp(27px, 4vw, 37px);
+      letter-spacing: -0.055em;
+    }
+
+    .welcome p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 23px;
+      padding: 7px 8px 7px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      box-shadow: 0 3px 12px rgba(34, 39, 78, 0.035);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search:focus-within {
+      border-color: #b7adff;
+      box-shadow: 0 0 0 4px rgba(107, 85, 232, 0.08);
+    }
+
+    .search-icon {
+      color: #9ba1b5;
+      font-size: 18px;
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 0;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: 0;
+      font-size: 13px;
+    }
+
+    .search input::placeholder {
+      color: #9ba1b5;
+    }
+
+    .search button {
+      padding: 9px 15px;
+      color: white;
+      background: var(--purple);
+      border: 0;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .search button:hover {
+      background: #5842d5;
+      transform: translateY(-1px);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      margin: 29px 0 13px;
+    }
+
+    .section-heading h2 {
+      margin: 0;
+      font-size: 17px;
+      letter-spacing: -0.025em;
+    }
+
+    .section-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .continue-card {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 17px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      box-shadow: var(--shadow);
+      animation: rise-in 0.65s 0.08s both;
+    }
+
+    .continue-icon {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 48px;
+      display: grid;
+      place-items: center;
+      color: var(--purple);
+      background: var(--purple-light);
+      border-radius: 13px;
+      font-size: 21px;
+    }
+
+    .continue-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .continue-info strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .continue-info small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .progress-track {
+      height: 5px;
+      margin-top: 11px;
+      overflow: hidden;
+      background: #eeeff5;
+      border-radius: 9px;
+    }
+
+    .progress-fill {
+      width: 62%;
+      height: 100%;
+      background: linear-gradient(90deg, #8674f4, #58bfe2);
+      border-radius: inherit;
+    }
+
+    .continue-button {
+      padding: 9px 13px;
+      color: var(--purple);
+      background: #f5f3ff;
+      border: 1px solid #e8e3ff;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .subjects {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .subject {
+      min-height: 130px;
+      padding: 16px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 5px 18px rgba(34, 39, 78, 0.04);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+      animation: rise-in 0.6s both;
+    }
+
+    .subject:hover {
+      transform: translateY(-3px);
+      border-color: #d7d0ff;
+      box-shadow: var(--shadow);
+    }
+
+    .subject[hidden] {
       display: none;
     }
 
-    .shortcut {
-      width: 44px;
-      height: 44px;
+    .subject:nth-child(2) { animation-delay: 0.05s; }
+    .subject:nth-child(3) { animation-delay: 0.1s; }
+    .subject:nth-child(4) { animation-delay: 0.15s; }
+    .subject:nth-child(5) { animation-delay: 0.2s; }
+    .subject:nth-child(6) { animation-delay: 0.25s; }
+
+    .subject-icon {
+      width: 36px;
+      height: 36px;
       display: grid;
       place-items: center;
-      color: var(--icon-color, #ff5367);
-      background: rgba(30, 5, 9, 0.78);
-      border: 1px solid var(--icon-color, #ff5367);
-      border-radius: 50%;
-      box-shadow: 0 0 12px rgba(255, 43, 61, 0.18);
-      cursor: pointer;
-      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      margin-bottom: 15px;
+      color: var(--subject-color);
+      background: var(--subject-bg);
+      border-radius: 11px;
+      font-size: 17px;
     }
 
-    .shortcut:hover {
-      transform: translateY(-4px) scale(1.08);
-      background: rgba(78, 10, 20, 0.9);
-      box-shadow: 0 0 22px rgba(255, 52, 72, 0.48);
+    .subject strong {
+      display: block;
+      font-size: 13px;
     }
 
-    .shortcut svg {
-      width: 19px;
-      height: 19px;
-      fill: currentColor;
+    .subject small {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
     }
 
-    .shortcut-label {
-      color: #e5b7b4;
-      text-align: center;
-      font-size: 9px;
-    }
-
-    footer {
-      margin-top: 40px;
-      color: #d09b98;
-      text-align: center;
+    .status {
+      min-height: 18px;
+      margin: 10px 2px 0;
+      color: var(--muted);
       font-size: 11px;
+    }
+
+    .footer {
+      margin-top: 31px;
+      color: #8c92a5;
+      font-size: 10px;
       line-height: 1.6;
+      text-align: center;
     }
 
-    @keyframes intro-in {
-      from { opacity: 0; transform: translateY(24px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes title-arrive {
-      from { opacity: 0; transform: translateY(12px) scale(0.95); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes drop-in {
-      from { opacity: 0; transform: translateY(-12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes twinkle {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.65; transform: scale(0.88); }
-    }
-
-    @keyframes neon-pulse {
-      0%, 100% {
-        text-shadow: 0 0 5px #fff, 0 0 14px #ffbdc3, 0 0 28px #ff5967, 0 0 55px rgba(255, 38, 58, 0.8);
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
       }
-      50% {
-        text-shadow: 0 0 4px #fff, 0 0 10px #ffbdc3, 0 0 22px #ff5967, 0 0 42px rgba(255, 38, 58, 0.62);
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
     }
 
-    @keyframes bulb-glow {
-      from { filter: brightness(0.8); }
-      to { filter: brightness(1.25); }
+    @media (max-width: 850px) {
+      .layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+      }
+
+      .main {
+        padding-right: 22px;
+        padding-left: 22px;
+      }
+
+      .subjects {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
-    @media (max-width: 600px) {
-      .topbar {
-        width: calc(100% - 24px);
-        height: 60px;
+    @media (max-width: 620px) {
+      .layout {
+        display: block;
+      }
+
+      .sidebar {
+        position: relative;
+        height: auto;
+        padding: 12px 14px;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
       }
 
       .brand {
+        padding: 0 4px 11px;
+      }
+
+      .nav-label,
+      .sidebar-note {
+        display: none;
+      }
+
+      .sidebar-links {
+        display: flex;
+        gap: 5px;
+        overflow-x: auto;
+      }
+
+      .side-link {
+        width: auto;
+        flex: 0 0 auto;
+        padding: 9px 11px;
         font-size: 11px;
       }
 
-      .nav {
-        gap: 5px;
+      .side-icon {
+        width: auto;
       }
 
-      .nav a {
-        padding: 7px 9px;
+      .main {
+        padding: 0 16px 35px;
+      }
+
+      .topbar {
+        min-height: 54px;
+      }
+
+      .welcome {
+        padding-top: 28px;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .subjects {
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+      }
+
+      .subject {
+        min-height: 118px;
+        padding: 12px;
+      }
+
+      .continue-card {
+        gap: 10px;
+        padding: 12px;
+      }
+
+      .continue-button {
+        padding: 8px;
+      }
+
+      .section-heading span {
         font-size: 10px;
-      }
-
-      main {
-        width: calc(100% - 28px);
-        padding-top: 44px;
-      }
-
-      .lights {
-        height: 92px;
-        margin-top: 8px;
-      }
-
-      .bulb {
-        transform: scale(0.8);
-      }
-
-      .shortcuts {
-        gap: 12px;
-      }
-
-      .search-panel {
-        margin-top: 12px;
       }
     }
 
@@ -469,210 +524,152 @@
 </head>
 
 <body>
-  <div class="wall" aria-hidden="true"></div>
-  <div class="wall-glow" aria-hidden="true"></div>
-  <canvas id="starCanvas" aria-hidden="true"></canvas>
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="brand" href="#home">
+        <span class="brand-mark" aria-hidden="true">O</span>
+        Orbit Study
+      </a>
 
-  <header class="topbar" id="home">
-    <a class="brand" href="#home" aria-label="Snowy home">
-      <span class="brand-mark" aria-hidden="true">✦</span>
-      SNOWY
-    </a>
+      <p class="nav-label">Workspace</p>
+      <nav class="sidebar-links" aria-label="Main navigation">
+        <a class="side-link active" href="#home"><span class="side-icon">⌂</span> Home</a>
+        <a class="side-link" href="#subjects"><span class="side-icon">▦</span> Subjects</a>
+        <a class="side-link" href="#continue"><span class="side-icon">◷</span> Continue learning</a>
+        <a class="side-link" href="#resources"><span class="side-icon">▤</span> Resources</a>
+      </nav>
 
-    <nav class="nav" aria-label="Main navigation">
-      <a href="#home">Home</a>
-      <a href="#shortcuts">Shortcuts</a>
-    </nav>
-  </header>
-
-  <main>
-    <section class="intro">
-      <div class="season-label"><span>❄</span> A little winter magic</div>
-      <h1><span>Snowy</span></h1>
-      <p class="subhead">Your cozy corner of the web.</p>
-
-      <form class="search-panel" id="searchForm">
-        <span class="search-symbol" aria-hidden="true">✦</span>
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Search anything..."
-          aria-label="Search shortcuts"
-        >
-        <button class="search-button" type="submit">Search</button>
-      </form>
-
-      <p class="message" id="message" aria-live="polite">
-        Search filters the shortcut buttons below. This is a visual demo.
-      </p>
-    </section>
-
-    <div class="lights" aria-hidden="true">
-      <svg viewBox="0 0 1200 120" preserveAspectRatio="none">
-        <path class="light-wire" d="M0 5 C150 115 255 20 400 8 S640 115 800 6 S1030 110 1200 10"/>
-      </svg>
-      <span class="bulb" style="--left:6%;--top:53px;--delay:.2s"></span>
-      <span class="bulb" style="--left:16%;--top:65px;--delay:.8s"></span>
-      <span class="bulb" style="--left:27%;--top:41px;--delay:1.1s"></span>
-      <span class="bulb" style="--left:40%;--top:57px;--delay:.4s"></span>
-      <span class="bulb" style="--left:50%;--top:73px;--delay:1.3s"></span>
-      <span class="bulb" style="--left:62%;--top:43px;--delay:.6s"></span>
-      <span class="bulb" style="--left:75%;--top:56px;--delay:1.5s"></span>
-      <span class="bulb" style="--left:87%;--top:68px;--delay:.3s"></span>
-      <span class="bulb" style="--left:96%;--top:47px;--delay:1s"></span>
-    </div>
-
-    <section id="shortcuts" aria-label="Quick shortcuts">
-      <div class="shortcuts">
-        <div class="shortcut-wrap" data-search="video">
-          <button class="shortcut" type="button" aria-label="Video shortcut" style="--icon-color:#ff5367">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 7.2a3 3 0 0 0-2.1-2.1C17.6 4.6 12 4.6 12 4.6s-5.6 0-7.5.5a3 3 0 0 0-2.1 2.1C1.9 9.1 1.9 12 1.9 12s0 3 .5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 7.5.5 7.5.5s5.6 0 7.5-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-3-.5-4.8ZM10 15.5v-7l6 3.5-6 3.5Z"/></svg>
-          </button>
-          <span class="shortcut-label">Video</span>
-        </div>
-
-        <div class="shortcut-wrap" data-search="games">
-          <button class="shortcut" type="button" aria-label="Games shortcut" style="--icon-color:#9bb2ff">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.7 5.3A18.8 18.8 0 0 0 15 3.8l-.6 1.2a17.4 17.4 0 0 0-4.8 0L9 3.8a18.8 18.8 0 0 0-4.7 1.5C1.3 9.7.5 13.9.9 18a19 19 0 0 0 5.8 2.9l1.2-2a12 12 0 0 1-1.9-.9l.5-.4a13.6 13.6 0 0 0 11 0l.5.4a12 12 0 0 1-1.9.9l1.2 2a19 19 0 0 0 5.8-2.9c.5-4.8-.8-8.9-3.4-12.7ZM8.5 14.7c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg>
-          </button>
-          <span class="shortcut-label">Games</span>
-        </div>
-
-        <div class="shortcut-wrap" data-search="music">
-          <button class="shortcut" type="button" aria-label="Music shortcut" style="--icon-color:#ff6b7b">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2a3.7 3.7 0 1 1-2-3.3V7.1c2.5.1 4.6-.6 6.2-2.1v3.2c1.1 1 2.4 1.5 4 1.6V6.4c-2.9-.1-5.2-1.2-6.2-3.4H12Z"/></svg>
-          </button>
-          <span class="shortcut-label">Music</span>
-        </div>
-
-        <div class="shortcut-wrap" data-search="stream">
-          <button class="shortcut" type="button" aria-label="Stream shortcut" style="--icon-color:#b28bff">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3H5a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h3v3l4-3h7a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3Zm-1 11h-2v-3.5c0-1-.4-1.6-1.3-1.6-.7 0-1.2.5-1.4 1.1-.1.2-.1.5-.1.7V14h-2v-3.5c0-.9-.4-1.6-1.3-1.6-.7 0-1.2.5-1.4 1.1-.1.2-.1.5-.1.7V14h-2V7.5h2v.9c.3-.5 1-1.1 2.2-1.1 1 0 1.8.5 2.1 1.3.4-.6 1.1-1.3 2.4-1.3 1.6 0 2.9 1 2.9 3.3V14Z"/></svg>
-          </button>
-          <span class="shortcut-label">Stream</span>
-        </div>
-
-        <div class="shortcut-wrap" data-search="creative art">
-          <button class="shortcut" type="button" aria-label="Creative shortcut" style="--icon-color:#ff9b67">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0 0 20h1.2a2 2 0 0 0 1.5-3.3 1 1 0 0 1 .8-1.7H17a5 5 0 0 0 5-5c0-5.5-4.5-10-10-10Zm-5 11a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
-          </button>
-          <span class="shortcut-label">Creative</span>
-        </div>
-
-        <div class="shortcut-wrap" data-search="favorites saved">
-          <button class="shortcut" type="button" aria-label="Favorites shortcut" style="--icon-color:#ff8fbd">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1L12 2Z"/></svg>
-          </button>
-          <span class="shortcut-label">Favorites</span>
-        </div>
+      <div class="sidebar-note">
+        <strong>Your study space</strong>
+        Search the sample subjects and open sections on this page. This demo does not browse the web.
       </div>
-    </section>
+    </aside>
 
-    <footer>
-      Snowy is a visual homepage demo. Shortcut buttons are examples and do not open websites.
-    </footer>
-  </main>
+    <div class="main" id="home">
+      <header class="topbar">
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> Home</div>
+        <div class="profile" aria-label="Profile">S</div>
+      </header>
+
+      <main class="content">
+        <section class="welcome">
+          <h1>Welcome back</h1>
+          <p>Pick up where you left off or explore a subject.</p>
+
+          <form class="search" id="searchForm">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="searchInput" type="search" placeholder="Search subjects..." aria-label="Search subjects">
+            <button type="submit">Search</button>
+          </form>
+          <p class="status" id="status" aria-live="polite">Search filters the sample subject cards.</p>
+        </section>
+
+        <section id="continue">
+          <div class="section-heading">
+            <h2>Continue learning</h2>
+            <span>Pick up your practice</span>
+          </div>
+
+          <div class="continue-card">
+            <div class="continue-icon" aria-hidden="true">∑</div>
+            <div class="continue-info">
+              <strong>Algebra basics</strong>
+              <small>Practice set · Sample progress</small>
+              <div class="progress-track" aria-label="Sample progress: 62%">
+                <div class="progress-fill"></div>
+              </div>
+            </div>
+            <button class="continue-button" type="button" id="continueButton">Review</button>
+          </div>
+        </section>
+
+        <section id="subjects">
+          <div class="section-heading">
+            <h2>Explore subjects</h2>
+            <span>Browse your study areas</span>
+          </div>
+
+          <div class="subjects" id="subjectList">
+            <button class="subject" type="button" data-search="math mathematics algebra geometry">
+              <span class="subject-icon" style="--subject-color:#6b55e8;--subject-bg:#f0edff">∑</span>
+              <strong>Mathematics</strong>
+              <small>Algebra, geometry, and more</small>
+            </button>
+
+            <button class="subject" type="button" data-search="science biology chemistry physics">
+              <span class="subject-icon" style="--subject-color:#2da77a;--subject-bg:#e8f7f0">⚛</span>
+              <strong>Science</strong>
+              <small>Biology, chemistry, physics</small>
+            </button>
+
+            <button class="subject" type="button" data-search="history social studies">
+              <span class="subject-icon" style="--subject-color:#db8a36;--subject-bg:#fff2df">◷</span>
+              <strong>History</strong>
+              <small>People, events, and eras</small>
+            </button>
+
+            <button class="subject" type="button" data-search="english writing reading literature">
+              <span class="subject-icon" style="--subject-color:#3884d8;--subject-bg:#eaf3ff">Aa</span>
+              <strong>English</strong>
+              <small>Reading and writing practice</small>
+            </button>
+
+            <button class="subject" type="button" data-search="languages vocabulary grammar">
+              <span class="subject-icon" style="--subject-color:#d45787;--subject-bg:#fff0f6">文</span>
+              <strong>Languages</strong>
+              <small>Words, grammar, and practice</small>
+            </button>
+
+            <button class="subject" type="button" data-search="art creative design">
+              <span class="subject-icon" style="--subject-color:#7c66c7;--subject-bg:#f2efff">✦</span>
+              <strong>Creative studies</strong>
+              <small>Art, design, and ideas</small>
+            </button>
+          </div>
+        </section>
+
+        <footer class="footer" id="resources">
+          Orbit Study is an original demo dashboard. Its sample cards do not connect to websites or provide proxy access.
+        </footer>
+      </main>
+    </div>
+  </div>
 
   <script>
-    const canvas = document.getElementById("starCanvas");
-    const context = canvas.getContext("2d");
     const searchForm = document.getElementById("searchForm");
     const searchInput = document.getElementById("searchInput");
-    const message = document.getElementById("message");
-    const shortcutCards = [...document.querySelectorAll(".shortcut-wrap")];
+    const status = document.getElementById("status");
+    const subjectCards = [...document.querySelectorAll(".subject")];
+    const continueButton = document.getElementById("continueButton");
 
-    let stars = [];
-    let width = 0;
-    let height = 0;
-    let animationFrame;
-
-    function resizeCanvas() {
-      const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width * pixelRatio;
-      canvas.height = height * pixelRatio;
-      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-
-      const count = Math.min(115, Math.floor((width * height) / 8500));
-
-      stars = Array.from({ length: count }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        size: Math.random() * 1.8 + 0.5,
-        speed: Math.random() * 0.25 + 0.08,
-        drift: Math.random() * 0.25 - 0.125,
-        phase: Math.random() * Math.PI * 2,
-        opacity: Math.random() * 0.6 + 0.3,
-        red: Math.random() > 0.76
-      }));
-    }
-
-    function drawStars(time = 0) {
-      context.clearRect(0, 0, width, height);
-
-      for (const star of stars) {
-        star.y += star.speed;
-        star.x += star.drift + Math.sin(time * 0.001 + star.phase) * 0.12;
-
-        if (star.y > height + 4) {
-          star.y = -4;
-          star.x = Math.random() * width;
-        }
-
-        if (star.x < -4) star.x = width + 4;
-        if (star.x > width + 4) star.x = -4;
-
-        const twinkle = 0.65 + Math.sin(time * 0.002 + star.phase) * 0.35;
-        const color = star.red ? "255, 80, 95" : "255, 239, 238";
-
-        context.beginPath();
-        context.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-        context.fillStyle = `rgba(\({color}, \){star.opacity * twinkle})`;
-        context.shadowBlur = star.size > 1.5 ? 7 : 2;
-        context.shadowColor = star.red ? "#ff334b" : "#fff";
-        context.fill();
-      }
-
-      context.shadowBlur = 0;
-      animationFrame = requestAnimationFrame(drawStars);
-    }
-
-    function filterShortcuts() {
+    function filterSubjects() {
       const query = searchInput.value.trim().toLowerCase();
-      let count = 0;
+      let matches = 0;
 
-      shortcutCards.forEach((card) => {
-        const label = card.querySelector(".shortcut-label").textContent.toLowerCase();
-        const keywords = card.dataset.search.toLowerCase();
-        const matches = !query || label.includes(query) || keywords.includes(query);
+      subjectCards.forEach((card) => {
+        const text = `\({card.textContent} \){card.dataset.search}`.toLowerCase();
+        const showCard = !query || text.includes(query);
 
-        card.hidden = !matches;
-        if (matches) count++;
+        card.hidden = !showCard;
+        if (showCard) matches++;
       });
 
-      message.textContent = query
-        ? `\({count} shortcut\){count === 1 ? "" : "s"} found.`
-        : "Search filters the shortcut buttons below. This is a visual demo.";
+      status.textContent = query
+        ? `\({matches} subject\){matches === 1 ? "" : "s"} found.`
+        : "Search filters the sample subject cards.";
     }
 
-    searchInput.addEventListener("input", filterShortcuts);
+    searchInput.addEventListener("input", filterSubjects);
 
     searchForm.addEventListener("submit", (event) => {
       event.preventDefault();
-      filterShortcuts();
-
-      if (!searchInput.value.trim()) {
-        message.textContent = "Type a shortcut name to filter the buttons.";
-      }
+      filterSubjects();
     });
 
-    window.addEventListener("resize", resizeCanvas);
-
-    resizeCanvas();
-    cancelAnimationFrame(animationFrame);
-    drawStars();
+    continueButton.addEventListener("click", () => {
+      status.textContent = "Algebra basics is sample content for this dashboard demo.";
+      document.getElementById("continue").scrollIntoView({ behavior: "smooth" });
+    });
   </script>
 </body>
 </html>
