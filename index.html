@@ -719,3 +719,191 @@
   </script>
 </body>
 </html>
+Replace the <script>...</script> section in your file with this fixed version. It includes a range of clearly demo study replies, and it says when it doesn’t have a match rather than pretending to be a real AI.
+
+<script>
+  const searchInput = document.getElementById("subjectSearch");
+  const subjectCards = [...document.querySelectorAll(".subject")];
+  const searchStatus = document.getElementById("searchStatus");
+  const subjectCount = document.getElementById("subjectCount");
+  const chatMessages = document.getElementById("chatMessages");
+  const chatInput = document.getElementById("chatInput");
+
+  function filterSubjects(query) {
+    const term = query.trim().toLowerCase();
+    let visible = 0;
+
+    subjectCards.forEach((card) => {
+      const matches = card.textContent.toLowerCase().includes(term);
+      card.hidden = !matches;
+      if (matches) visible++;
+    });
+
+    subjectCount.textContent =
+      `\({visible} \){visible === 1 ? "subject" : "subjects"}`;
+
+    searchStatus.textContent = term
+      ? visible
+        ? `Showing \({visible} matching \){visible === 1 ? "subject" : "subjects"}.`
+        : "No subjects found. Try another search."
+      : "";
+  }
+
+  document.getElementById("searchForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    filterSubjects(searchInput.value);
+    document.getElementById("subjects").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+
+  searchInput.addEventListener("input", () => {
+    filterSubjects(searchInput.value);
+  });
+
+  function addMessage(text, kind) {
+    const message = document.createElement("div");
+    message.className = `message \({kind}`;
+    message.textContent = text;
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  const demoReplies = [
+    {
+      matches: ["photosynthesis", "chlorophyll"],
+      reply: "Photosynthesis is how plants use light energy to make sugar. They take in carbon dioxide and water, and release oxygen. The sugar stores energy the plant can use."
+    },
+    {
+      matches: ["cellular respiration", "respiration"],
+      reply: "Cellular respiration is how cells release usable energy from glucose. In many cells, oxygen helps break down glucose, producing carbon dioxide and water."
+    },
+    {
+      matches: ["fraction", "fractions"],
+      reply: "To add or subtract fractions, first make the denominators the same. Then add or subtract the numerators and keep the denominator. Simplify the result if possible."
+    },
+    {
+      matches: ["multiply", "multiplication"],
+      reply: "Multiplication can be thought of as equal groups. For example, 4 × 3 means 4 groups of 3, which equals 12."
+    },
+    {
+      matches: ["divide", "division"],
+      reply: "Division splits a quantity into equal groups or asks how many groups fit. You can check a division answer by multiplying the quotient by the divisor."
+    },
+    {
+      matches: ["equation", "solve", "algebra", "x +", "x -"],
+      reply: "For a simple equation, undo the operation next to the variable, and do the same thing to both sides. Example: x + 7 = 12. Subtract 7 from both sides, so x = 5. Check by substituting 5 back in."
+    },
+    {
+      matches: ["geometry", "area of a rectangle", "rectangle area"],
+      reply: "The area of a rectangle is its length times its width. Use the same units for both measurements, and write the area in square units."
+    },
+    {
+      matches: ["perimeter"],
+      reply: "Perimeter is the distance around a shape. Add the lengths of all its sides."
+    },
+    {
+      matches: ["gravity"],
+      reply: "Gravity is an attractive force between objects that have mass. On Earth, it pulls objects toward Earth's center."
+    },
+    {
+      matches: ["force", "newton"],
+      reply: "A force is a push or pull. In physics, force can change an object's motion or shape. The newton is the standard unit of force."
+    },
+    {
+      matches: ["ecosystem", "food chain", "food web"],
+      reply: "An ecosystem includes living things and the nonliving parts of their environment. A food chain shows one path for energy to move between organisms."
+    },
+    {
+      matches: ["cell", "organelles"],
+      reply: "A cell is the basic unit of life. Different cell parts have different jobs, such as storing information or helping the cell get usable energy."
+    },
+    {
+      matches: ["feudalism", "feudal"],
+      reply: "Feudalism was a system of relationships in medieval Europe. Lords granted land or protection, while vassals owed service or loyalty. The details differed by place and time."
+    },
+    {
+      matches: ["guild", "guilds"],
+      reply: "A medieval guild was an organization of people in the same trade or craft. Guilds could set work rules, train apprentices, and support members."
+    },
+    {
+      matches: ["investiture"],
+      reply: "The Investiture Controversy was a conflict about who had the right to appoint bishops and other church leaders: rulers or the church."
+    },
+    {
+      matches: ["excommunication"],
+      reply: "Excommunication was a formal exclusion from the Christian church and its religious community. In medieval Europe, it could also carry political consequences."
+    },
+    {
+      matches: ["thesis", "essay"],
+      reply: "A thesis states the main claim of an essay. A strong thesis is specific and gives the reader a clear idea of what the essay will explain or argue."
+    },
+    {
+      matches: ["main idea", "central idea"],
+      reply: "The main idea is the most important point a text makes. Details, examples, and evidence help explain or support it."
+    },
+    {
+      matches: ["metaphor", "simile"],
+      reply: "A metaphor describes one thing as another to suggest a comparison. A simile makes a comparison using words such as “like” or “as.”"
+    },
+    {
+      matches: ["hello", "hi", "hey"],
+      reply: "Hey! I’m a demo study assistant. Ask about one of the topics listed here, and I’ll try to help."
+    }
+  ];
+
+  function getDemoReply(question) {
+    const text = question.toLowerCase();
+    const match = demoReplies.find((item) =>
+      item.matches.some((term) => text.includes(term))
+    );
+
+    if (match) return match.reply;
+
+    return "I don’t have a built-in reply for that yet. This is a demo assistant, not a real AI. Try asking about algebra, fractions, photosynthesis, gravity, ecosystems, or the history topics on this page.";
+  }
+
+  document.getElementById("chatForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const question = chatInput.value.trim();
+    if (!question) return;
+
+    addMessage(question, "user");
+    chatInput.value = "";
+
+    window.setTimeout(() => {
+      addMessage(getDemoReply(question), "bot");
+    }, 350);
+  });
+
+  document.getElementById("clearChat").addEventListener("click", () => {
+    chatMessages.replaceChildren();
+    addMessage(
+      "New chat started. Ask a study question to try the demo assistant.",
+      "bot"
+    );
+
+    chatInput.focus();
+    document.getElementById("assistant").scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  });
+
+  document.querySelectorAll("[data-subject]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const subject = button.dataset.subject;
+      chatInput.value = `Help me study \){subject}`;
+      document.getElementById("assistant").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+      chatInput.focus();
+    });
+  });
+</script>
+
+
+To add another reply later, copy one item inside demoReplies and change its matches words and reply. The current assistant only matches keywords, so its answers can miss context or be wrong.
