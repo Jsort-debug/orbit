@@ -3,38 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fc">
+  <meta name="theme-color" content="#0c0e18">
   <title>Orbit Study | Your learning space</title>
 
   <style>
     :root {
-      color-scheme: light;
-      --background: #f7f8fc;
-      --surface: #ffffff;
-      --text: #20243a;
-      --muted: #767d96;
-      --line: #e8eaf2;
-      --purple: #6b55e8;
-      --purple-light: #f0edff;
-      --blue: #4285f4;
-      --green: #2da77a;
-      --orange: #e58b39;
-      --shadow: 0 8px 26px rgba(34, 39, 78, 0.07);
+      color-scheme: dark;
+      --background: #0c0e18;
+      --surface: #151827;
+      --surface-soft: #1b1e30;
+      --text: #f0f1fa;
+      --muted: #a0a5ba;
+      --line: #292d40;
+      --purple: #a08cff;
+      --purple-light: #25213d;
+      --blue: #70aaff;
+      --green: #63d7aa;
+      --orange: #f0ac62;
+      --shadow: 0 8px 26px rgba(0, 0, 0, 0.22);
     }
 
     * {
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      margin: 0;
       min-height: 100vh;
+      margin: 0;
       color: var(--text);
-      background: var(--background);
+      background:
+        radial-gradient(ellipse at 70% 0%, rgba(86, 67, 170, 0.13), transparent 42%),
+        var(--background);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    button, input {
+    button,
+    input {
       font: inherit;
     }
 
@@ -71,18 +79,23 @@
       display: grid;
       place-items: center;
       color: white;
-      background: linear-gradient(135deg, #816df4, #5d49dd);
+      background: linear-gradient(135deg, #8975ff, #604bda);
       border-radius: 12px;
-      box-shadow: 0 5px 13px rgba(107, 85, 232, 0.25);
+      box-shadow: 0 5px 16px rgba(107, 85, 232, 0.25);
     }
 
     .nav-label {
       margin: 14px 10px 8px;
-      color: #a0a5b7;
+      color: #858ba3;
       font-size: 10px;
       font-weight: 750;
       letter-spacing: 0.12em;
       text-transform: uppercase;
+    }
+
+    .sidebar-links {
+      display: grid;
+      gap: 3px;
     }
 
     .side-link {
@@ -91,7 +104,7 @@
       align-items: center;
       gap: 11px;
       padding: 11px 12px;
-      color: #626980;
+      color: var(--muted);
       background: transparent;
       border: 0;
       border-radius: 11px;
@@ -103,12 +116,12 @@
     }
 
     .side-link:hover {
-      color: var(--purple);
-      background: #f6f4ff;
+      color: #c4b8ff;
+      background: #1d2032;
     }
 
     .side-link.active {
-      color: var(--purple);
+      color: #c4b8ff;
       background: var(--purple-light);
       font-weight: 700;
     }
@@ -125,10 +138,10 @@
       bottom: 18px;
       left: 15px;
       padding: 14px;
-      background: #f7f6ff;
-      border: 1px solid #eeebff;
+      color: var(--muted);
+      background: #1b1e30;
+      border: 1px solid var(--line);
       border-radius: 14px;
-      color: #62617a;
       font-size: 11px;
       line-height: 1.55;
     }
@@ -136,7 +149,7 @@
     .sidebar-note strong {
       display: block;
       margin-bottom: 4px;
-      color: #403775;
+      color: #d3cbff;
       font-size: 12px;
     }
 
@@ -163,8 +176,9 @@
       height: 34px;
       display: grid;
       place-items: center;
-      color: #5543bd;
-      background: #eeeaff;
+      color: #d3cbff;
+      background: #292442;
+      border: 1px solid #3a345b;
       border-radius: 50%;
       font-size: 13px;
       font-weight: 800;
@@ -201,17 +215,17 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 13px;
-      box-shadow: 0 3px 12px rgba(34, 39, 78, 0.035);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
       transition: border-color 0.2s, box-shadow 0.2s;
     }
 
     .search:focus-within {
-      border-color: #b7adff;
-      box-shadow: 0 0 0 4px rgba(107, 85, 232, 0.08);
+      border-color: #7567c9;
+      box-shadow: 0 0 0 4px rgba(160, 140, 255, 0.09);
     }
 
     .search-icon {
-      color: #9ba1b5;
+      color: #9298b0;
       font-size: 18px;
     }
 
@@ -227,13 +241,13 @@
     }
 
     .search input::placeholder {
-      color: #9ba1b5;
+      color: #858ba3;
     }
 
     .search button {
       padding: 9px 15px;
       color: white;
-      background: var(--purple);
+      background: #6b55e8;
       border: 0;
       border-radius: 9px;
       font-size: 12px;
@@ -243,7 +257,7 @@
     }
 
     .search button:hover {
-      background: #5842d5;
+      background: #806cf3;
       transform: translateY(-1px);
     }
 
@@ -283,7 +297,7 @@
       flex: 0 0 48px;
       display: grid;
       place-items: center;
-      color: var(--purple);
+      color: #b8aaff;
       background: var(--purple-light);
       border-radius: 13px;
       font-size: 21px;
@@ -310,26 +324,32 @@
       height: 5px;
       margin-top: 11px;
       overflow: hidden;
-      background: #eeeff5;
+      background: #292d40;
       border-radius: 9px;
     }
 
     .progress-fill {
       width: 62%;
       height: 100%;
-      background: linear-gradient(90deg, #8674f4, #58bfe2);
+      background: linear-gradient(90deg, #8975ff, #58bfe2);
       border-radius: inherit;
     }
 
     .continue-button {
       padding: 9px 13px;
-      color: var(--purple);
-      background: #f5f3ff;
-      border: 1px solid #e8e3ff;
+      color: #d3cbff;
+      background: var(--purple-light);
+      border: 1px solid #3a345b;
       border-radius: 9px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .continue-button:hover {
+      background: #302951;
+      transform: translateY(-1px);
     }
 
     .subjects {
@@ -345,7 +365,7 @@
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 14px;
-      box-shadow: 0 5px 18px rgba(34, 39, 78, 0.04);
+      box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
       text-align: left;
       cursor: pointer;
       transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
@@ -354,7 +374,7 @@
 
     .subject:hover {
       transform: translateY(-3px);
-      border-color: #d7d0ff;
+      border-color: #6356a8;
       box-shadow: var(--shadow);
     }
 
@@ -401,7 +421,7 @@
 
     .footer {
       margin-top: 31px;
-      color: #8c92a5;
+      color: #858ba3;
       font-size: 10px;
       line-height: 1.6;
       text-align: center;
@@ -487,7 +507,7 @@
 
     @media (max-width: 420px) {
       .subjects {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 9px;
       }
 
@@ -532,16 +552,25 @@
       </a>
 
       <p class="nav-label">Workspace</p>
+
       <nav class="sidebar-links" aria-label="Main navigation">
-        <a class="side-link active" href="#home"><span class="side-icon">⌂</span> Home</a>
-        <a class="side-link" href="#subjects"><span class="side-icon">▦</span> Subjects</a>
-        <a class="side-link" href="#continue"><span class="side-icon">◷</span> Continue learning</a>
-        <a class="side-link" href="#resources"><span class="side-icon">▤</span> Resources</a>
+        <a class="side-link active" href="#home">
+          <span class="side-icon" aria-hidden="true">⌂</span> Home
+        </a>
+        <a class="side-link" href="#subjects">
+          <span class="side-icon" aria-hidden="true">▦</span> Subjects
+        </a>
+        <a class="side-link" href="#continue">
+          <span class="side-icon" aria-hidden="true">◷</span> Continue learning
+        </a>
+        <a class="side-link" href="#resources">
+          <span class="side-icon" aria-hidden="true">▤</span> Resources
+        </a>
       </nav>
 
       <div class="sidebar-note">
         <strong>Your study space</strong>
-        Search the sample subjects and open sections on this page. This demo does not browse the web.
+        Search the sample subjects and explore the sections on this page. This demo does not browse the web.
       </div>
     </aside>
 
@@ -558,10 +587,18 @@
 
           <form class="search" id="searchForm">
             <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="searchInput" type="search" placeholder="Search subjects..." aria-label="Search subjects">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search subjects..."
+              aria-label="Search subjects"
+            >
             <button type="submit">Search</button>
           </form>
-          <p class="status" id="status" aria-live="polite">Search filters the sample subject cards.</p>
+
+          <p class="status" id="status" aria-live="polite">
+            Search filters the sample subject cards.
+          </p>
         </section>
 
         <section id="continue">
@@ -579,7 +616,9 @@
                 <div class="progress-fill"></div>
               </div>
             </div>
-            <button class="continue-button" type="button" id="continueButton">Review</button>
+            <button class="continue-button" type="button" id="continueButton">
+              Review
+            </button>
           </div>
         </section>
 
@@ -589,39 +628,39 @@
             <span>Browse your study areas</span>
           </div>
 
-          <div class="subjects" id="subjectList">
+          <div class="subjects">
             <button class="subject" type="button" data-search="math mathematics algebra geometry">
-              <span class="subject-icon" style="--subject-color:#6b55e8;--subject-bg:#f0edff">∑</span>
+              <span class="subject-icon" style="--subject-color:#b8aaff;--subject-bg:#292442">∑</span>
               <strong>Mathematics</strong>
               <small>Algebra, geometry, and more</small>
             </button>
 
             <button class="subject" type="button" data-search="science biology chemistry physics">
-              <span class="subject-icon" style="--subject-color:#2da77a;--subject-bg:#e8f7f0">⚛</span>
+              <span class="subject-icon" style="--subject-color:#63d7aa;--subject-bg:#19382f">⚛</span>
               <strong>Science</strong>
               <small>Biology, chemistry, physics</small>
             </button>
 
             <button class="subject" type="button" data-search="history social studies">
-              <span class="subject-icon" style="--subject-color:#db8a36;--subject-bg:#fff2df">◷</span>
+              <span class="subject-icon" style="--subject-color:#f0ac62;--subject-bg:#3a2b1d">◷</span>
               <strong>History</strong>
               <small>People, events, and eras</small>
             </button>
 
             <button class="subject" type="button" data-search="english writing reading literature">
-              <span class="subject-icon" style="--subject-color:#3884d8;--subject-bg:#eaf3ff">Aa</span>
+              <span class="subject-icon" style="--subject-color:#70aaff;--subject-bg:#1d2c43">Aa</span>
               <strong>English</strong>
               <small>Reading and writing practice</small>
             </button>
 
             <button class="subject" type="button" data-search="languages vocabulary grammar">
-              <span class="subject-icon" style="--subject-color:#d45787;--subject-bg:#fff0f6">文</span>
+              <span class="subject-icon" style="--subject-color:#ed83b0;--subject-bg:#3a2030">文</span>
               <strong>Languages</strong>
               <small>Words, grammar, and practice</small>
             </button>
 
             <button class="subject" type="button" data-search="art creative design">
-              <span class="subject-icon" style="--subject-color:#7c66c7;--subject-bg:#f2efff">✦</span>
+              <span class="subject-icon" style="--subject-color:#b8aaff;--subject-bg:#292442">✦</span>
               <strong>Creative studies</strong>
               <small>Art, design, and ideas</small>
             </button>
@@ -647,11 +686,15 @@
       let matches = 0;
 
       subjectCards.forEach((card) => {
-        const text = `\({card.textContent} \){card.dataset.search}`.toLowerCase();
-        const showCard = !query || text.includes(query);
+        const searchableText =
+          `\({card.textContent} \){card.dataset.search}`.toLowerCase();
+        const isMatch = !query || searchableText.includes(query);
 
-        card.hidden = !showCard;
-        if (showCard) matches++;
+        card.hidden = !isMatch;
+
+        if (isMatch) {
+          matches++;
+        }
       });
 
       status.textContent = query
@@ -668,7 +711,10 @@
 
     continueButton.addEventListener("click", () => {
       status.textContent = "Algebra basics is sample content for this dashboard demo.";
-      document.getElementById("continue").scrollIntoView({ behavior: "smooth" });
+      document.getElementById("continue").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
     });
   </script>
 </body>
