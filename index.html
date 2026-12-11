@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#070914">
-  <title>Orbit | Home</title>
+  <meta name="theme-color" content="#170708">
+  <title>Snowy | Home</title>
 
   <link
     rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23070914'/%3E%3Ccircle cx='32' cy='32' r='12' fill='none' stroke='%2362e5e9' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='25' ry='10' fill='none' stroke='%23a48bff' stroke-width='3' transform='rotate(-25 32 32)'/%3E%3Ccircle cx='51' cy='21' r='4' fill='%23ff77c8'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23170708'/%3E%3Cpath d='M32 9v46M12 20l40 24M52 20 12 44M25 12l7 7 7-7M25 52l7-7 7 7M14 28l10-2-2-10M50 28l-10-2 2-10M14 36l10 2-2 10M50 36l-10 2 2 10' fill='none' stroke='%23f4f4ff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"
   >
 
   <style>
     :root {
       color-scheme: dark;
-      --bg: #070914;
-      --text: #f2f2ff;
-      --muted: #a4a9c5;
-      --panel: rgba(15, 19, 39, 0.78);
-      --line: rgba(190, 199, 255, 0.17);
-      --purple: #a48bff;
-      --cyan: #62e5e9;
-      --pink: #ff77c8;
+      --bg: #170708;
+      --text: #fff4f3;
+      --muted: #d3a8a8;
+      --red: #ff4058;
+      --green: #63d7aa;
+      --gold: #ffd58a;
+      --panel: rgba(32, 8, 13, 0.82);
+      --line: rgba(255, 190, 190, 0.2);
     }
 
     * {
@@ -38,18 +38,17 @@
       overflow-x: hidden;
       color: var(--text);
       background:
-        radial-gradient(ellipse at 50% 0%, #171638 0, transparent 48%),
-        radial-gradient(ellipse at 90% 80%, #09202d 0, transparent 38%),
+        radial-gradient(ellipse at 50% 0%, rgba(147, 24, 43, 0.42), transparent 55%),
+        radial-gradient(ellipse at 90% 85%, rgba(22, 107, 78, 0.16), transparent 38%),
         var(--bg);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    button,
-    input {
+    button, input {
       font: inherit;
     }
 
-    #starCanvas {
+    #snowCanvas {
       position: fixed;
       inset: 0;
       z-index: 0;
@@ -58,37 +57,37 @@
       pointer-events: none;
     }
 
-    .space-glow {
+    .glow {
       position: fixed;
       inset: 0;
       z-index: -1;
       overflow: hidden;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 15% 50%, rgba(87, 67, 190, 0.13), transparent 38%),
-        radial-gradient(ellipse at 80% 18%, rgba(37, 154, 185, 0.1), transparent 36%);
+        radial-gradient(ellipse at 12% 45%, rgba(181, 31, 54, 0.16), transparent 38%),
+        radial-gradient(ellipse at 85% 22%, rgba(48, 147, 105, 0.1), transparent 36%);
     }
 
-    .nebula {
+    .glow-spot {
       position: absolute;
-      width: 380px;
-      height: 220px;
+      width: 360px;
+      height: 230px;
       border-radius: 50%;
       filter: blur(85px);
-      opacity: 0.2;
-      animation: nebula-drift 16s ease-in-out infinite alternate;
+      opacity: 0.18;
+      animation: drift 16s ease-in-out infinite alternate;
     }
 
-    .nebula.one {
+    .glow-spot.red {
       top: 28%;
       left: -180px;
-      background: #7455e8;
+      background: #e72b49;
     }
 
-    .nebula.two {
+    .glow-spot.green {
       right: -170px;
       bottom: 8%;
-      background: #159eae;
+      background: #26aa77;
       animation-delay: -7s;
     }
 
@@ -121,9 +120,9 @@
     }
 
     .brand-icon {
-      color: var(--cyan);
+      color: var(--gold);
       font-size: 24px;
-      text-shadow: 0 0 15px rgba(98, 229, 233, 0.8);
+      text-shadow: 0 0 15px rgba(255, 213, 138, 0.75);
       animation: twinkle 2.4s ease-in-out infinite;
     }
 
@@ -146,14 +145,14 @@
 
     .nav a:hover {
       color: var(--text);
-      border-color: var(--cyan);
+      border-color: var(--red);
       transform: translateY(-2px);
     }
 
     main {
       width: min(920px, calc(100% - 36px));
       margin: 0 auto;
-      padding: 78px 0 55px;
+      padding: 76px 0 55px;
     }
 
     .intro {
@@ -166,7 +165,7 @@
       align-items: center;
       gap: 8px;
       padding: 7px 12px;
-      color: var(--cyan);
+      color: #ffd5d8;
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: 99px;
@@ -176,28 +175,25 @@
     }
 
     .intro-tag::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 12px var(--cyan);
+      content: "❄";
+      color: #fff;
+      font-size: 14px;
+      text-shadow: 0 0 10px #bdeaff;
     }
 
     h1 {
       width: 100%;
       margin: 22px 0 10px;
       padding: 0 8px;
-      overflow: visible;
       font-size: clamp(58px, 13vw, 124px);
       font-weight: 850;
       line-height: 1.08;
       letter-spacing: -0.07em;
       color: transparent;
-      background: linear-gradient(105deg, var(--purple), var(--cyan) 55%, var(--pink));
+      background: linear-gradient(105deg, #ff8090, #ff4058 52%, #ffd58a);
       background-clip: text;
       -webkit-background-clip: text;
-      filter: drop-shadow(0 0 20px rgba(98, 229, 233, 0.22));
+      filter: drop-shadow(0 0 20px rgba(255, 64, 88, 0.32));
     }
 
     h1 span {
@@ -222,7 +218,7 @@
       align-items: center;
       gap: 10px;
       background: var(--panel);
-      border: 1px solid var(--line);
+      border: 1px solid rgba(255, 92, 111, 0.68);
       border-radius: 99px;
       box-shadow: 0 16px 55px rgba(0, 0, 0, 0.25);
       backdrop-filter: blur(15px);
@@ -230,14 +226,12 @@
     }
 
     .search-panel:focus-within {
-      border-color: rgba(98, 229, 233, 0.75);
-      box-shadow:
-        0 0 0 4px rgba(98, 229, 233, 0.08),
-        0 16px 55px rgba(0, 0, 0, 0.25);
+      border-color: #ffb0b8;
+      box-shadow: 0 0 0 4px rgba(255, 64, 88, 0.1), 0 16px 55px rgba(0, 0, 0, 0.25);
     }
 
     .search-symbol {
-      color: var(--cyan);
+      color: var(--red);
       font-size: 19px;
     }
 
@@ -257,9 +251,9 @@
 
     .search-button {
       padding: 10px 18px;
-      color: #080912;
-      background: linear-gradient(110deg, var(--cyan), #b8fff0);
-      border: 0;
+      color: white;
+      background: linear-gradient(110deg, #db263e, #ff5266);
+      border: 1px solid rgba(255, 190, 190, 0.35);
       border-radius: 99px;
       font-weight: 800;
       cursor: pointer;
@@ -268,7 +262,7 @@
 
     .search-button:hover {
       transform: scale(1.04);
-      filter: brightness(1.08);
+      filter: brightness(1.1);
     }
 
     .message {
@@ -328,19 +322,19 @@
       height: 64px;
       display: grid;
       place-items: center;
-      color: var(--shortcut-color, var(--cyan));
-      background: rgba(13, 17, 37, 0.82);
-      border: 1px solid var(--shortcut-color, var(--cyan));
+      color: var(--shortcut-color, var(--gold));
+      background: rgba(32, 8, 13, 0.88);
+      border: 1px solid var(--shortcut-color, var(--gold));
       border-radius: 50%;
-      box-shadow: 0 0 18px rgba(98, 229, 233, 0.1);
+      box-shadow: 0 0 18px rgba(255, 64, 88, 0.12);
       cursor: pointer;
       transition: transform 0.22s, box-shadow 0.22s, background 0.22s;
     }
 
     .shortcut:hover {
       transform: translateY(-5px) scale(1.07);
-      background: rgba(35, 40, 77, 0.9);
-      box-shadow: 0 0 25px rgba(98, 229, 233, 0.27);
+      background: rgba(87, 16, 29, 0.9);
+      box-shadow: 0 0 25px rgba(255, 64, 88, 0.3);
     }
 
     .shortcut svg {
@@ -388,7 +382,7 @@
       50% { opacity: 0.65; transform: scale(0.88); }
     }
 
-    @keyframes nebula-drift {
+    @keyframes drift {
       from { transform: translate(0, -8px) scale(0.95); }
       to { transform: translate(35px, 18px) scale(1.1); }
     }
@@ -445,17 +439,17 @@
 </head>
 
 <body>
-  <canvas id="starCanvas" aria-hidden="true"></canvas>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
 
-  <div class="space-glow" aria-hidden="true">
-    <div class="nebula one"></div>
-    <div class="nebula two"></div>
+  <div class="glow" aria-hidden="true">
+    <div class="glow-spot red"></div>
+    <div class="glow-spot green"></div>
   </div>
 
   <header class="topbar" id="home">
-    <a class="brand" href="#home" aria-label="Orbit home">
-      <span class="brand-icon" aria-hidden="true">✦</span>
-      ORBIT
+    <a class="brand" href="#home" aria-label="Snowy home">
+      <span class="brand-icon" aria-hidden="true">❄</span>
+      SNOWY
     </a>
 
     <nav class="nav" aria-label="Main navigation">
@@ -466,9 +460,9 @@
 
   <main>
     <section class="intro">
-      <div class="intro-tag">Your corner of the cosmos</div>
-      <h1><span>Orbit</span></h1>
-      <p class="subhead">A calm launchpad for your favorite places on the web.</p>
+      <div class="intro-tag">A little winter magic</div>
+      <h1><span>Snowy</span></h1>
+      <p class="subhead">A cozy winter launchpad for your favorite shortcuts.</p>
 
       <form class="search-panel" id="searchForm">
         <span class="search-symbol" aria-hidden="true">⌕</span>
@@ -508,7 +502,7 @@
         </div>
 
         <div class="shortcut-wrap" data-search="music">
-          <button class="shortcut" type="button" aria-label="Music shortcut" style="--shortcut-color:#62e5e9">
+          <button class="shortcut" type="button" aria-label="Music shortcut" style="--shortcut-color:#63d7aa">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11.2a3.7 3.7 0 1 1-2-3.3V7.1c2.5.1 4.6-.6 6.2-2.1v3.2c1.1 1 2.4 1.5 4 1.6V6.4c-2.9-.1-5.2-1.2-6.2-3.4H12Z"/></svg>
           </button>
           <span class="shortcut-label">Music</span>
@@ -529,7 +523,7 @@
         </div>
 
         <div class="shortcut-wrap" data-search="favorites saved">
-          <button class="shortcut" type="button" aria-label="Favorites shortcut" style="--shortcut-color:#ffd27d">
+          <button class="shortcut" type="button" aria-label="Favorites shortcut" style="--shortcut-color:#ffd58a">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.9-6.2-3.3-6.2 3.3L7 14.2 2 9.3l6.9-1L12 2Z"/></svg>
           </button>
           <span class="shortcut-label">Favorites</span>
@@ -538,22 +532,21 @@
     </section>
 
     <footer>
-      Orbit is a visual homepage demo. The shortcut buttons are examples and do not open websites.
+      Snowy is a visual homepage demo. The shortcut buttons are examples and do not open websites.
     </footer>
   </main>
 
   <script>
-    const canvas = document.getElementById("starCanvas");
+    const canvas = document.getElementById("snowCanvas");
     const context = canvas.getContext("2d");
     const searchForm = document.getElementById("searchForm");
     const searchInput = document.getElementById("searchInput");
     const message = document.getElementById("message");
     const shortcutCards = [...document.querySelectorAll(".shortcut-wrap")];
 
-    let stars = [];
+    let snowflakes = [];
     let width = 0;
     let height = 0;
-    let mouse = { x: -1000, y: -1000 };
     let animationFrame;
 
     function resizeCanvas() {
@@ -565,72 +558,45 @@
       canvas.height = height * pixelRatio;
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-      const count = Math.min(180, Math.floor((width * height) / 6500));
+      const count = Math.min(140, Math.floor((width * height) / 8500));
 
-      stars = Array.from({ length: count }, () => ({
+      snowflakes = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        radius: Math.random() * 1.5 + 0.35,
-        alpha: Math.random() * 0.65 + 0.25,
-        speed: Math.random() * 0.2 + 0.04,
+        radius: Math.random() * 2.2 + 0.7,
+        speed: Math.random() * 0.8 + 0.35,
+        drift: Math.random() * 0.7 - 0.35,
         phase: Math.random() * Math.PI * 2,
-        angle: Math.random() * Math.PI * 2,
-        orbitSpeed: (Math.random() * 0.035 + 0.012) *
-          (Math.random() < 0.5 ? -1 : 1)
+        opacity: Math.random() * 0.55 + 0.35
       }));
     }
 
-    function drawStars(time = 0) {
+    function drawSnow(time = 0) {
       context.clearRect(0, 0, width, height);
 
-      for (const star of stars) {
-        const dx = star.x - mouse.x;
-        const dy = star.y - mouse.y;
-        const distance = Math.hypot(dx, dy);
-        const orbitRange = 125;
+      for (const flake of snowflakes) {
+        flake.y += flake.speed;
+        flake.x += flake.drift + Math.sin(time * 0.001 + flake.phase) * 0.25;
 
-        if (distance < orbitRange) {
-          star.angle += star.orbitSpeed;
-
-          const orbitRadius = Math.max(12, distance);
-          const targetX = mouse.x + Math.cos(star.angle) * orbitRadius;
-          const targetY = mouse.y + Math.sin(star.angle) * orbitRadius;
-
-          star.x += (targetX - star.x) * 0.045;
-          star.y += (targetY - star.y) * 0.045;
-        } else {
-          star.y += star.speed;
-
-          if (star.y > height + 2) {
-            star.y = -2;
-            star.x = Math.random() * width;
-          }
+        if (flake.y > height + 5) {
+          flake.y = -5;
+          flake.x = Math.random() * width;
         }
 
-        const twinkle =
-          0.68 + Math.sin(time * 0.0015 + star.phase) * 0.32;
+        if (flake.x < -5) flake.x = width + 5;
+        if (flake.x > width + 5) flake.x = -5;
 
         context.beginPath();
-        context.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
-        context.fillStyle = `rgba(220, 235, 255, ${star.alpha * twinkle})`;
-        context.shadowBlur = star.radius > 1.2 ? 8 : 0;
-        context.shadowColor = "#b9d8ff";
+        context.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
+        context.fillStyle = `rgba(255, 250, 255, ${flake.opacity})`;
+        context.shadowBlur = flake.radius > 1.8 ? 8 : 3;
+        context.shadowColor = "#e7f4ff";
         context.fill();
       }
 
       context.shadowBlur = 0;
-      animationFrame = requestAnimationFrame(drawStars);
+      animationFrame = requestAnimationFrame(drawSnow);
     }
-
-    canvas.addEventListener("pointermove", (event) => {
-      mouse.x = event.clientX;
-      mouse.y = event.clientY;
-    });
-
-    document.addEventListener("pointerleave", () => {
-      mouse.x = -1000;
-      mouse.y = -1000;
-    });
 
     function filterShortcuts() {
       const query = searchInput.value.trim().toLowerCase();
@@ -668,7 +634,7 @@
 
     resizeCanvas();
     cancelAnimationFrame(animationFrame);
-    drawStars();
+    drawSnow();
   </script>
 </body>
 </html>
