@@ -5,8 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>YouTube Toolkit</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -21,12 +24,14 @@
       max-width: 700px;
       margin: 0 auto;
       padding: 24px;
-      background: white;
+      background: #fff;
       border-radius: 16px;
       box-shadow: 0 5px 24px #00000012;
     }
 
-    h1 { margin-top: 0; }
+    h1 {
+      margin-top: 0;
+    }
 
     label {
       display: block;
@@ -34,14 +39,17 @@
       font-weight: bold;
     }
 
-    input, button {
+    input,
+    button {
       width: 100%;
       padding: 12px;
       border-radius: 8px;
       font-size: 16px;
     }
 
-    input { border: 1px solid #bbb; }
+    input {
+      border: 1px solid #bbb;
+    }
 
     button {
       margin-top: 18px;
@@ -52,12 +60,20 @@
       cursor: pointer;
     }
 
-    button:hover { background: #b90000; }
+    button:hover {
+      background: #b90000;
+    }
+
+    button:disabled {
+      background: #888;
+      cursor: wait;
+    }
 
     #status {
       min-height: 24px;
       margin-top: 16px;
       color: #555;
+      overflow-wrap: anywhere;
     }
 
     #result {
@@ -74,20 +90,30 @@
     }
   </style>
 </head>
+
 <body>
   <main>
     <h1>YouTube Toolkit</h1>
-    <p>Paste a video link to view its title and description.</p>
+    <p>Paste a YouTube video link to view its title and description.</p>
 
     <label for="videoUrl">YouTube video URL</label>
-    <input id="videoUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+    <input
+      id="videoUrl"
+      type="url"
+      placeholder="https://www.youtube.com/watch?v=..."
+    >
 
     <label for="apiKey">YouTube Data API key</label>
-    <input id="apiKey" type="password" placeholder="Paste your API key" />
+    <input
+      id="apiKey"
+      type="password"
+      placeholder="Paste your API key"
+      autocomplete="off"
+    >
 
-    <button id="lookupButton">View description</button>
+    <button id="lookupButton" type="button">View description</button>
 
-    <p id="status" role="status"></p>
+    <p id="status" role="status" aria-live="polite"></p>
 
     <section id="result">
       <h2 id="videoTitle"></h2>
@@ -96,7 +122,13 @@
   </main>
 
   <script>
-    const ENDPOINT = "https://youtube.googleapis.com/youtube/v3/videos";
+    const API_ENDPOINT = "https://youtube.googleapis.com/youtube/v3/videos";
+
+    const videoUrlInput = document.getElementById("videoUrl");
+    const apiKeyInput = document.getElementById("apiKey");
+    const lookupButton = document.getElementById("lookupButton");
+    const statusText = document.getElementById("status");
+    const resultSection = document.getElementById("result");
 
     function getVideoId(rawUrl) {
       try {
@@ -107,73 +139,110 @@
           return url.pathname.split("/").filter(Boolean)[0] || null;
         }
 
-        if (["youtube.com", "m.youtube.com", "youtube-nocookie.com"].includes(host)) {
-          if (url.pathname === "/watch") {
-            return url.searchParams.get("v");
-          }
+        const validHosts = [
+          "youtube.com",
+          "m.youtube.com",
+          "music.youtube.com",
+          "youtube-nocookie.com"
+        ];
 
-          const parts = url.pathname.split("/").filter(Boolean);
-          if (["shorts", "embed", "live"].includes(parts[0])) {
-            return parts[1] || null;
-          }
+        if (!validHosts.includes(host)) {
+          return null;
         }
+
+        if (url.pathname === "/watch") {
+          return url.searchParams.get("v");
+        }
+
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (["shorts", "embed", "live"].includes(parts[0])) {
+          return parts[1] || null;
+        }
+
+        return null;
       } catch {
         return null;
       }
-
-      return null;
     }
 
-    document.getElementById("lookupButton").addEventListener("click", async () => {
-      const status = document.getElementById("status");
-      const result = document.getElementById("result");
-      result.style.display = "none";
+    function getApiErrorMessage(errorData, statusCode) {
+      const reason = errorData?.error?.errors?.[0]?.reason;
+      const message = errorData?.error?.message;
 
-      const videoId = getVideoId(document.getElementById("videoUrl").value.trim());
-      const apiKey = document.getElementById("apiKey").value.trim();
+      if (reason === "keyInvalid") {
+        return "That API key is invalid. Check that you copied the full key.";
+      }
+
+      if (reason === "accessNotConfigured") {
+        return "YouTube Data API v3 may not be enabled for this Google Cloud project.";
+      }
+
+      if (reason === "quotaExceeded") {
+        return "The API project's daily request limit has been reached.";
+      }
+
+      if (statusCode === 403) {
+        return "The request was blocked. Check the API key restrictions and make sure YouTube Data API v3 is enabled.";
+      }
+
+      if (statusCode === 400) {
+        return "The request was not accepted. Check the URL and API key.";
+      }
+
+      return message || `The API request failed with status ${statusCode}.`;
+    }
+
+    lookupButton.addEventListener("click", async () => {
+      resultSection.style.display = "none";
+
+      const videoId = getVideoId(videoUrlInput.value.trim());
+      const apiKey = apiKeyInput.value.trim();
 
       if (!videoId) {
-        status.textContent = "Enter a valid YouTube video URL.";
+        statusText.textContent = "Enter a valid YouTube video URL.";
         return;
       }
 
       if (!apiKey) {
-        status.textContent = "Enter your YouTube Data API key.";
+        statusText.textContent = "Enter your YouTube Data API key.";
         return;
       }
 
-      status.textContent = "Loading video details…";
+      lookupButton.disabled = true;
+      statusText.textContent = "Loading video details…";
 
       try {
-        const requestUrl = new URL(ENDPOINT);
+        const requestUrl = new URL(API_ENDPOINT);
         requestUrl.searchParams.set("part", "snippet");
         requestUrl.searchParams.set("id", videoId);
         requestUrl.searchParams.set("key", apiKey);
 
-        const response = await fetch(requestUrl);
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => null);
-          const message = errorData?.error?.message || `Request failed (\({response.status}).`;
-          throw new Error(message);
-        }
-
+        const response = await fetch(requestUrl.toString());
         const data = await response.json();
 
+        if (!response.ok) {
+          throw new Error(getApiErrorMessage(data, response.status));
+        }
+
         if (!data.items || data.items.length === 0) {
-          status.textContent = "No video was found for that URL.";
+          statusText.textContent = "No video was found. It may be private, removed, or the URL may be incorrect.";
           return;
         }
 
         const snippet = data.items[0].snippet;
+
         document.getElementById("videoTitle").textContent = snippet.title;
         document.getElementById("description").textContent =
           snippet.description || "This video has no description.";
 
-        result.style.display = "block";
-        status.textContent = "";
+        resultSection.style.display = "block";
+        statusText.textContent = "";
       } catch (error) {
-        status.textContent = `Could not load the video: \){error.message}`;
+        statusText.textContent =
+          error.message || "Could not connect to YouTube. Check your internet connection and try again.";
+      } finally {
+        lookupButton.disabled = false;
       }
     });
   </script>
